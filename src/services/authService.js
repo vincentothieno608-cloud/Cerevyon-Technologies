@@ -1,0 +1,215 @@
+import { isSupabaseConfigured, setRememberSession, clearRememberSession, supabase } from "./supabaseClient";
+
+function ensureConfigured() {
+  if (!isSupabaseConfigured) {
+    throw new Error("Supabase Auth is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.");
+  }
+}
+
+export function normalizeAuthError(error, fallback) {
+  const message = error?.message || "";
+  if (
+    error?.code === "passkey_disabled" ||
+    error?.error_code === "passkey_disabled" ||
+    /passkey.*disabled/i.test(message)
+  ) {
+    return new Error("Passkeys are not enabled for this Supabase project. Configure them under Authentication > Passkeys.");
+  }
+  if (error?.name === "NotAllowedError") {
+    return new Error("The passkey prompt was cancelled or no passkey is available for this site.");
+  }
+  if (error?.name === "SecurityError") {
+    return new Error("Passkey sign-in is blocked for this site. Check the Supabase relying-party ID and allowed origins.");
+  }
+  if (/invalid login credentials/i.test(message)) return new Error("Email or password is incorrect.");
+  if (/email not confirmed/i.test(message)) {
+    const confirmationError = new Error("Confirm your email address before signing in.");
+    confirmationError.code = "email_not_confirmed";
+    return confirmationError;
+  }
+  if (/user already registered|already been registered/i.test(message)) return new Error("An account with this email already exists.");
+  if (/password.*weak|password.*characters/i.test(message)) return new Error("Use a stronger password with at least 6 characters.");
+  if (/rate limit|too many requests/i.test(message)) return new Error("Too many attempts. Please wait a moment and try again.");
+  if (/unsupported provider/i.test(message) || error?.error_code === "validation_failed") return new Error("This sign-in provider is not enabled.");
+  if (/invalid or expired|otp.*expired|access.*expired/i.test(message)) return new Error("This link is invalid or has expired. Request a new one.");
+  return new Error(message || fallback);
+}
+
+function ensurePasskeySupported() {
+  if (
+    typeof window === "undefined" ||
+    window.isSecureContext === false ||
+    !window.PublicKeyCredential ||
+    typeof navigator === "undefined" ||
+    !navigator.credentials?.create ||
+    !navigator.credentials?.get
+  ) {
+    throw new Error("Passkeys are not supported by this browser or device.");
+  }
+}
+
+function getRedirectUrl(path) {
+  return new URL(path, window.location.origin).toString();
+}
+
+export function clearLegacyBackendSession() {
+  for (const storage of [window.sessionStorage, window.localStorage]) {
+    try {
+      storage.removeItem("auth_token");
+      storage.removeItem("auth_user");
+    } catch (error) {
+      if (!(error instanceof DOMException)) throw error;
+      console.warn("A legacy backend session could not be removed from browser storage.");
+    }
+  }
+}
+
+export async function signup({ fullName, email, password, role = "student" }) {
+  ensureConfigured();
+  setRememberSession(true);
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: {
+        data: { full_name: fullName.trim(), role },
+        emailRedirectTo: getRedirectUrl("/login"),
+      },
+    });
+    if (error) throw normalizeAuthError(error, "Account creation failed.");
+    if (!data.user) throw new Error("Supabase Auth did not return a user.");
+    return { user: data.user, session: data.session, needsEmailConfirmation: !data.session };
+  } finally {
+    clearRememberSession();
+  }
+}
+
+export async function login({ email, password, remember = true }) {
+  ensureConfigured();
+  setRememberSession(remember);
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (error) throw normalizeAuthError(error, "Login failed.");
+    if (!data.user || !data.session) throw new Error("Supabase Auth did not return a valid session.");
+    return data.user;
+  } finally {
+    clearRememberSession();
+  }
+}
+
+export async function resendSignupConfirmation(email) {
+  ensureConfigured();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: email.trim().toLowerCase(),
+    options: { emailRedirectTo: getRedirectUrl("/login") },
+  });
+  if (error) throw normalizeAuthError(error, "Unable to resend the confirmation email.");
+  return "If this account still needs confirmation, a new email has been sent.";
+}
+
+export async function loginWithPasskey(remember = true) {
+  ensureConfigured();
+  ensurePasskeySupported();
+  setRememberSession(remember);
+  try {
+    const { data, error } = await supabase.auth.signInWithPasskey();
+    if (error) throw normalizeAuthError(error, "Passkey sign-in failed.");
+    if (!data.user || !data.session) throw new Error("Passkey sign-in did not return a valid session.");
+    return data.user;
+  } catch (error) {
+    throw normalizeAuthError(error, "Passkey sign-in failed.");
+  } finally {
+    clearRememberSession();
+  }
+}
+
+export async function registerPasskey() {
+  ensureConfigured();
+  ensurePasskeySupported();
+  try {
+    const { data, error } = await supabase.auth.registerPasskey();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    throw normalizeAuthError(error, "Could not add a passkey.");
+  }
+}
+
+export async function logout() {
+  ensureConfigured();
+  const { error } = await supabase.auth.signOut();
+  if (!error) return;
+
+  const { error: localError } = await supabase.auth.signOut({ scope: "local" });
+  if (localError) throw normalizeAuthError(localError, "Sign-out failed.");
+  console.warn("Supabase could not revoke remote sessions; the current device was signed out.", error);
+}
+
+export async function getProfile(userId) {
+  ensureConfigured();
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .select("id, email, full_name, role, created_at")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error) throw normalizeAuthError(error, "Unable to load your profile.");
+  return data;
+}
+
+export async function getCurrentSession() {
+  ensureConfigured();
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw normalizeAuthError(error, "Unable to restore your session.");
+  return data.session;
+}
+
+export async function forgotPassword(email) {
+  ensureConfigured();
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+    redirectTo: getRedirectUrl("/reset-password"),
+  });
+  if (error) throw normalizeAuthError(error, "Unable to request a password reset.");
+  return { message: "If an account exists, password reset instructions will be sent to that email." };
+}
+
+export async function resetPassword(password) {
+  ensureConfigured();
+  const { data, error } = await supabase.auth.updateUser({ password });
+  if (error) throw normalizeAuthError(error, "Unable to update the password.");
+  if (!data.user) throw new Error("Supabase Auth did not confirm the password update.");
+  return { message: "Password updated successfully." };
+}
+
+export async function loginWithGoogle(remember = true, redirectPath = "/dashboard") {
+  ensureConfigured();
+  setRememberSession(remember);
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: getRedirectUrl(redirectPath) },
+    });
+    if (error) throw normalizeAuthError(error, "Google sign-in failed.");
+  } catch (error) {
+    clearRememberSession();
+    throw normalizeAuthError(error, "Google sign-in failed.");
+  }
+}
+
+export async function loginWithApple(remember = true, redirectPath = "/dashboard") {
+  ensureConfigured();
+  setRememberSession(remember);
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "apple",
+      options: { redirectTo: getRedirectUrl(redirectPath) },
+    });
+    if (error) throw normalizeAuthError(error, "Apple sign-in failed.");
+  } catch (error) {
+    clearRememberSession();
+    throw normalizeAuthError(error, "Apple sign-in failed.");
+  }
+}

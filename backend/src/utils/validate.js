@@ -1,0 +1,2 @@
+module.exports.isValidPhone = (phone) => String(phone || '').replace(/[^0-9]/g, '').length >= 9;
+module.exports.teacherHasSubject = (role, subject_ids) => role !== 'Teacher' || (subject_ids && subject_ids.length > 0);
