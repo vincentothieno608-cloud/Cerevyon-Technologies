@@ -28,9 +28,16 @@ yarn-error.log*
 /node_modules/
 /dist/
 
-# Environment files (local configs)
-/.env
-/.env.*
-!/.env.example
-/backend/.env
+# Environment files and local credentials
+.env
+.env.*
+!.env.example
+credentials.json
+*service-account*.json
+*serviceAccount*.json
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
 /backend/node_modules/
