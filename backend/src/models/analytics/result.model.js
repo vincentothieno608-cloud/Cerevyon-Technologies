@@ -22,8 +22,9 @@ const applyFilters = (query, { schoolId, academicYear, term, classLabel, grade, 
  * Controller + Service group them into 1 learner object.
  */
 exports.findByFilters = async (filters) => {
+  const database = filters.database || supabase;
   const { data, error } = await applyFilters(
-    supabase.from('results').select('*'),
+    database.from('results').select('*'),
     filters
   ).order('adm_no', { ascending: true });
   if (error) throw error;
@@ -36,8 +37,8 @@ exports.findByFilters = async (filters) => {
  * onConflict MUST match unique constraint in database/migrations/003_create_results.sql:
  *   UNIQUE (school_id, academic_year, term, class_label, adm_no, subject)
  */
-exports.upsertMany = async (rows) => {
-  const { data, error } = await supabase
+exports.upsertMany = async (rows, database = supabase) => {
+  const { data, error } = await database
     .from('results')
     .upsert(rows, { onConflict: 'school_id,academic_year,term,class_label,adm_no,subject' })
     .select();
@@ -49,9 +50,9 @@ exports.upsertMany = async (rows) => {
  * deleteByAdm({ schoolId, admNo, academicYear, term, classLabel })
  * Deletes all 10 rows for one learner in one class/term.
  */
-exports.deleteByAdm = async ({ schoolId, admNo, academicYear, term, classLabel }) => {
+exports.deleteByAdm = async ({ schoolId, admNo, academicYear, term, classLabel, database = supabase }) => {
   const { error } = await applyFilters(
-    supabase.from('results').delete(),
+    database.from('results').delete(),
     { schoolId, academicYear, term, classLabel }
   ).eq('adm_no', admNo);
   if (error) throw error;
@@ -64,8 +65,9 @@ exports.deleteByAdm = async ({ schoolId, admNo, academicYear, term, classLabel }
  * Used to lock editing after Final submit.
  */
 exports.getStatus = async (filters) => {
+  const database = filters.database || supabase;
   const { data, error } = await applyFilters(
-    supabase.from('results').select('status'),
+    database.from('results').select('status'),
     filters
   ).limit(1);
   if (error) throw error;

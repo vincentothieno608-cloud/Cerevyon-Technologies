@@ -4,7 +4,7 @@
 // Frontend only sends file + question to backend.
 // NO Analytics student data is sent - only Grade, Pathway, Subject, File.
 
-const API = 'http://localhost:5000/api/ai';
+import { authenticatedRequest } from '../../../api.js';
 
 // Upload question / paper -> Marking Scheme + Formulas + Methods
 export const uploadQuestion = async (file, { subject, paperType, grade, pathway }) => {
@@ -15,50 +15,26 @@ export const uploadQuestion = async (file, { subject, paperType, grade, pathway 
   formData.append('grade', grade);
   formData.append('pathway', pathway);
 
-  const token = localStorage.getItem('token');
-
-  const res = await fetch(`${API}/marking-scheme`, {
+  return authenticatedRequest('/api/ai/marking-scheme', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
     body: formData,
   });
-
-  if (!res.ok) throw new Error('Failed to generate marking scheme');
-  return res.json();
 };
 
 // Ask AI Tutor - text only, no learner data
 export const askTutor = async (message) => {
-  const token = localStorage.getItem('token');
-
-  const res = await fetch(`${API}/tutor`, {
+  return authenticatedRequest('/api/ai/tutor', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
     body: JSON.stringify({ message }),
   });
-
-  if (!res.ok) throw new Error('Tutor failed');
-  return res.json();
 };
 
 // Generate Weekly Timetable - Grade + Pathway + Focus only
 export const generateTimetable = async ({ grade, pathway, focus }) => {
-  const token = localStorage.getItem('token');
-
-  const res = await fetch(`${API}/timetable`, {
+  return authenticatedRequest('/api/ai/timetable', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
     body: JSON.stringify({ grade, pathway, focus }),
   });
-
-  if (!res.ok) throw new Error('Failed to generate timetable');
-  return res.json();
 };
 
 export default { uploadQuestion, askTutor, generateTimetable };

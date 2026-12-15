@@ -8,13 +8,13 @@ const CustomRubric = require('../models/analytics/customRubric.model');
 
 // School = from logged-in account (require-user / authMiddleware sets req.user)
 // NEVER from frontend dropdown. Teacher does not select school.
-const getSchoolId = (req) => req.user?.schoolId || req.user?.school_id || req.user?.schoolId;
+const getSchoolId = (req) => req.school_id;
 
 // ---------- RESULT ENTRY ----------
 
 exports.getResultEntry = async (req, res, next) => {
   try {
-    const rows = await Result.findByFilters({ schoolId: getSchoolId(req), ...req.query });
+    const rows = await Result.findByFilters({ schoolId: getSchoolId(req), ...req.query, database: req.supabase });
     res.json({
       students: analyticsService.groupRowsToLearners(rows),
       found: rows.length > 0,
@@ -25,12 +25,20 @@ exports.getResultEntry = async (req, res, next) => {
 exports.saveResults = async (req, res, next) => {
   try {
     const { students, meta, isFinal } = req.body;
+    const mayApprove = req.user.role === 'school_admin' && !!isFinal;
     const rows = analyticsService.buildResultRows(students, {
       ...meta,
       schoolId: getSchoolId(req),
-      isFinal: !!isFinal,
+      isFinal: mayApprove,
     });
-    const saved = await Result.upsertMany(rows);
+    if (mayApprove) {
+      const approvedAt = new Date().toISOString();
+      rows.forEach((row) => {
+        row.approved_by = req.user.id;
+        row.approved_at = approvedAt;
+      });
+    }
+    const saved = await Result.upsertMany(rows, req.supabase);
     res.json({ saved: saved.length, students: students.length });
   } catch (err) { next(err); }
 };
@@ -41,6 +49,7 @@ exports.deleteStudentResults = async (req, res, next) => {
       schoolId: getSchoolId(req),
       admNo: req.params.admNo,
       ...req.query,
+      database: req.supabase,
     });
     res.json({ success: true });
   } catch (err) { next(err); }
@@ -48,7 +57,7 @@ exports.deleteStudentResults = async (req, res, next) => {
 
 exports.getSubmissionStatus = async (req, res, next) => {
   try {
-    const status = await Result.getStatus({ schoolId: getSchoolId(req), ...req.query });
+    const status = await Result.getStatus({ schoolId: getSchoolId(req), ...req.query, database: req.supabase });
     res.json({ status });
   } catch (err) { next(err); }
 };
@@ -57,14 +66,16 @@ exports.getSubmissionStatus = async (req, res, next) => {
 
 exports.getDashboard = async (req, res, next) => {
   try {
-    const rows = await Result.findByFilters({ schoolId: getSchoolId(req), ...req.query });
+    const rows = await Result.findByFilters({ schoolId: getSchoolId(req), ...req.query, database: req.supabase });
     res.json(analyticsService.buildDashboard(rows, req.query));
   } catch (err) { next(err); }
 };
 
 exports.getRankings = async (req, res, next) => {
   try {
-    const rows = await Result.findByFilters({ schoolId: getSchoolId(req), ...req.query });
+    const query = { schoolId: getSchoolId(req), ...req.query };
+    if (req.user.role !== 'teacher') query.database = req.supabase;
+    const rows = await Result.findByFilters(query);
     res.json(analyticsService.buildRankings(rows, req.query));
   } catch (err) { next(err); }
 };
@@ -73,7 +84,7 @@ exports.getRankings = async (req, res, next) => {
 
 exports.getLearnerReport = async (req, res, next) => {
   try {
-    const rows = await Result.findByFilters({ schoolId: getSchoolId(req), ...req.query });
+    const rows = await Result.findByFilters({ schoolId: getSchoolId(req), ...req.query, database: req.supabase });
     const report = analyticsService.buildLearnerReport(rows, req.params.admNo);
     if (!report) return res.status(404).json({ error: 'Learner not found' });
     res.json(report);
@@ -82,7 +93,7 @@ exports.getLearnerReport = async (req, res, next) => {
 
 exports.getPolygonData = async (req, res, next) => {
   try {
-    const rows = await Result.findByFilters({ schoolId: getSchoolId(req), ...req.query });
+    const rows = await Result.findByFilters({ schoolId: getSchoolId(req), ...req.query, database: req.supabase });
     const data = analyticsService.buildPolygon(rows, req.params.admNo, req.query.mode || 'subjects');
     if (!data) return res.status(404).json({ error: 'Learner not found' });
     res.json(data);

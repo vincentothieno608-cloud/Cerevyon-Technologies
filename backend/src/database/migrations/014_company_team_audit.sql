@@ -1,0 +1,4 @@
+create table if not exists public.company_staff (id uuid primary key default gen_random_uuid(), name text not null, email text not null unique, role text not null check (role in ('Support','Technical','Finance','Super Admin')), status text not null default 'Invited' check (status in ('Active','Invited')), created_at timestamptz not null default now());
+create table if not exists public.company_audit_log (id uuid primary key default gen_random_uuid(), staff_name text, action text not null, created_at timestamptz not null default now());
+create table if not exists public.company_flags (key text primary key, enabled boolean not null default true);
+insert into public.company_flags (key,enabled) values ('Communication module',true),('Academics analytics (CBE)',true),('Timetable (beta)',true),('WhatsApp Business API',false) on conflict (key) do nothing;

@@ -2,7 +2,7 @@ import { supabase } from './supabaseClient';
 export const getDashboard = async () => {
   const { data: counts, error: e1 } = await supabase.rpc('admin_dashboard_counts');
   const { data: activity, error: e2 } = await supabase.from('activity_log').select('*').order('created_at', { ascending: false }).limit(10);
-  if (e2 && e2.code !== '42P01') throw e2;
+  if (e2 && !['42P01', 'PGRST205'].includes(e2.code)) throw e2;
   if (e1) {
     const [students, staff, parents, classes, streams] = await Promise.all([
       supabase.from('students').select('*', { count: 'exact', head: true }),
@@ -83,7 +83,9 @@ export const getSchool = async () => {
   if (schoolError) throw schoolError;
   if (!school) throw new Error('No school is associated with this account.');
 
-  const role = profile?.role === 'admin' ? 'Major Admin'
+  const role = school.owner_id === user.id ? 'Major Admin'
+    : profile?.role === 'admin' ? 'Major Admin'
+    : profile?.role === 'school_admin' ? 'Major Admin'
     : profile?.role === 'principal' ? 'Principal'
     : profile?.role === 'deputy' ? 'Deputy'
     : profile?.role === 'teacher' ? 'Teacher'
@@ -92,4 +94,3 @@ export const getSchool = async () => {
 };
 export const updateSchool = async (id, payload) => { const { name, county, motto, phone, email, address } = payload; const { error } = await supabase.from('schools').update({ name, county, motto, phone, email, address }).eq('id', id); if (error) throw error; };
 export const updateSettings = async (schoolId, payload) => { const { error } = await supabase.from('school_settings').update(payload).eq('school_id', schoolId); if (error) throw error; };
-export const changeRole = async (userId, newRole) => { const { error } = await supabase.rpc('change_role', { p_user_id: userId, p_new_role: newRole }); if (error) throw error; };

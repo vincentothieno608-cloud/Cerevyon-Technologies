@@ -46,16 +46,7 @@ export default function RankingsPage() {
 
   // Demo data - replace with File 24 rankingService.getRankings() when wired
   // total / mean are from Rows 1-7 examinable only. Mean AL = Total AL / 7.
-  const learners = useMemo(() => ([
-    { admNo: 'ADM001', name: 'Achieng Mary', pathway: 'STEM', stream: '10A', total: 557, mean: 79.6, meanAL: 2.1, totalAL: 15 },
-    { admNo: 'ADM006', name: 'Mercy Wanjiku', pathway: 'Social Sciences', stream: '10A', total: 543, mean: 77.6, meanAL: 2.3, totalAL: 16 },
-    { admNo: 'ADM004', name: 'Grace Muthoni', pathway: 'Arts & Sports Science', stream: '10A', total: 540, mean: 77.1, meanAL: 2.4, totalAL: 17 },
-    { admNo: 'ADM008', name: 'Purity Akinyi', pathway: 'STEM', stream: '10A', total: 530, mean: 75.7, meanAL: 2.6, totalAL: 18 },
-    { admNo: 'ADM003', name: 'Faith Njeri', pathway: 'Social Sciences', stream: '10A', total: 511, mean: 73.0, meanAL: 2.9, totalAL: 20 },
-    { admNo: 'ADM007', name: 'Kevin Mwangi', pathway: 'Arts & Sports Science', stream: '10A', total: 506, mean: 72.3, meanAL: 3.0, totalAL: 21 },
-    { admNo: 'ADM005', name: 'Daniel Otieno', pathway: 'STEM', stream: '10A', total: 486, mean: 69.4, meanAL: 3.4, totalAL: 24 },
-    { admNo: 'ADM002', name: 'Brian Otieno', pathway: 'STEM', stream: '10A', total: 478, mean: 68.3, meanAL: 3.6, totalAL: 25 },
-  ]), []);
+  const learners = useMemo(() => [], []);
 
   // Re-rank per view: Overall / Pathway / Stream positions are different
   const ranked = useMemo(() => {
@@ -107,7 +98,7 @@ export default function RankingsPage() {
           <div>
             <h1>Rankings</h1>
             <p>
-              {currentSchool?.name || 'Greenwood High School'} • Grade {filters.grade} • {filters.term}
+              {currentSchool?.name || ''} • Grade {filters.grade} • {filters.term}
               {tab !== 'All' ? ` • ${tab}` : ''}
               {streamFilter !== 'All' ? ` • Stream ${streamFilter}` : ''}
             </p>

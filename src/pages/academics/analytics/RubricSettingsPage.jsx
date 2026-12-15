@@ -48,7 +48,7 @@ export default function RubricSettingsPage() {
           <span className="header-icon"><FaCog /></span>
           <div>
             <h1>Rubric Settings</h1>
-            <p>{currentSchool?.name || 'Greenwood High School'} • Default CBE (locked) + Admin Custom</p>
+            <p>{currentSchool?.name || ''} • Default CBE (locked) + Admin Custom</p>
           </div>
         </div>
         <div className="header-right">
@@ -123,7 +123,7 @@ export default function RubricSettingsPage() {
       </div>
 
       <p className="page-note">
-        School: {currentSchool?.name || 'Greenwood High School'} ({currentSchool?.code || 'GHS'}).
+        School: {currentSchool?.name || ''} ({currentSchool?.code || ''}).
         Rubric settings are per school — each school&apos;s records remain isolated.
       </p>
     </div>

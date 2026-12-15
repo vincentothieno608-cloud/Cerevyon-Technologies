@@ -1,0 +1,2 @@
+create table if not exists public.company_school_requests (id uuid primary key default gen_random_uuid(), school_name text not null, county text not null, contact_name text, contact_email text, message text, status text not null default 'Pending' check (status in ('Pending','Approved','Declined')), created_at timestamptz not null default now());
+alter table public.schools add column if not exists admin_name text; alter table public.schools add column if not exists admin_email text; alter table public.schools add column if not exists learners int not null default 0;

@@ -22,6 +22,7 @@ create table public.user_profiles (
   legacy_user_id uuid unique references public.legacy_users (id) on delete set null,
   email text not null,
   full_name text not null,
+  phone text,
   role text not null default 'student'
     check (role in ('student', 'teacher', 'parent', 'admin')),
   created_at timestamptz not null default now(),
@@ -54,6 +55,7 @@ declare
   legacy_role text;
   display_name text;
   profile_role text;
+  profile_phone text;
 begin
   if new.email is null or new.email_confirmed_at is null then
     return new;
@@ -76,12 +78,14 @@ begin
       then new.raw_user_meta_data ->> 'role'
     else 'student'
   end;
+  profile_phone := nullif(btrim(new.raw_user_meta_data ->> 'phone'), '');
 
-  insert into public.user_profiles (id, legacy_user_id, email, full_name, role)
-    values (new.id, legacy_id, lower(new.email), display_name, profile_role)
+  insert into public.user_profiles (id, legacy_user_id, email, full_name, phone, role)
+    values (new.id, legacy_id, lower(new.email), display_name, profile_phone, profile_role)
     on conflict (id) do update
       set email = excluded.email,
           full_name = excluded.full_name,
+          phone = coalesce(excluded.phone, user_profiles.phone),
           legacy_user_id = coalesce(user_profiles.legacy_user_id, excluded.legacy_user_id);
 
   if legacy_id is not null then
@@ -102,7 +106,7 @@ create trigger on_auth_user_profile_created
   on auth.users
   for each row execute function public.handle_new_auth_user();
 
-insert into public.user_profiles (id, legacy_user_id, email, full_name, role)
+insert into public.user_profiles (id, legacy_user_id, email, full_name, phone, role)
   select
     auth_user.id,
     legacy_user.id,
@@ -112,6 +116,7 @@ insert into public.user_profiles (id, legacy_user_id, email, full_name, role)
       nullif(btrim(legacy_user.full_name), ''),
       split_part(auth_user.email, '@', 1)
     ),
+    nullif(btrim(auth_user.raw_user_meta_data ->> 'phone'), ''),
     case
       when legacy_user.role in ('student', 'teacher', 'parent') then legacy_user.role
       when auth_user.raw_user_meta_data ->> 'role' in ('student', 'teacher', 'parent')

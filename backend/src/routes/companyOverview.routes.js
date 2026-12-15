@@ -1,0 +1,2 @@
+const e=require('express');const r=e.Router();const auth=require('../middleware/authMiddleware');const user=require('../middleware/require-user');const role=require('../middleware/requireCompanyRole');const c=require('../controllers/companyOverview.controller');
+r.use(auth);r.use(user);r.get('/',role(['Support','Technical','Finance','Super Admin']),c.get);module.exports=r;

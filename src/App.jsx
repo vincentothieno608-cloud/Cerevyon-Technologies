@@ -2,6 +2,8 @@ import React from 'react'
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom'
 import { getBackendHealth } from './api.js'
+import TimetableShell from './components/academics/timetable/TimetableShell';
+import TeacherTimetablePage from './pages/academics/timetable/TeacherTimetablePage';
 
 // --- AUTH IMPORTS (new) ---
 import { AuthProvider, useAuth } from './context/AuthContext'
@@ -9,9 +11,12 @@ import ProtectedRoute from './components/ProtectedRoute'
 import ComingSoon from './components/ComingSoon'
 import Login from './pages/Login'
 import ForgotPassword from './pages/ForgotPassword'
-import { FaUsers, FaBrain, FaCalendarCheck, FaWallet, FaArrowRight, FaStar } from 'react-icons/fa'
+import { FaUsers, FaGraduationCap, FaWallet, FaArrowRight, FaStar } from 'react-icons/fa'
 import ResetPassword from './pages/ResetPassword'
 import Signup from './pages/Signup'
+import SchoolRegistration from './pages/SchoolRegistration'
+import SchoolAdminInvitation from './pages/SchoolAdminInvitation'
+import SchoolAdminRequests from './pages/SchoolAdminRequests'
 import Dashboard from './pages/Dashboard'
 import AILearningPage from './pages/academics/ai-learning/AILearningPage'
 import UploadQuestionPage from './pages/academics/ai-learning/UploadQuestionPage'
@@ -22,13 +27,31 @@ import { AnalyticsProvider } from './context/academics/analytics/AnalyticsContex
 import { RubricProvider } from './context/academics/analytics/RubricContext';
 import { SchoolProvider } from './context/academics/analytics/SchoolContext';
 import AdminDashboard from './pages/administration/AdminDashboard';
+import AcademicDashboard from './pages/academics/AcademicDashboard';
+import CompanyLayout from './layouts/CompanyLayout';
+import Overview from './pages/company/Overview';
+import Schools from './pages/company/Schools';
+import SchoolDetail from './pages/company/SchoolDetail';
+import SchoolRequests from './pages/company/SchoolRequests';
+import PlansBilling from './pages/company/PlansBilling';
+import Support from './pages/company/Support';
+import SystemFlags from './pages/company/SystemFlags';
+import TeamAudit from './pages/company/TeamAudit';
+import CompanyLogin from './pages/company/CompanyLogin';
+import CompanyEnroll from './pages/company/CompanyEnroll';
+import CompanyAccess from './pages/company/CompanyAccess';
 
 const features = [
-  { icon: <FaUsers size={24} />, title: 'Student Management', desc: 'Admissions, profiles, and records in one place.' },
-  { icon: <FaBrain size={24} />, title: 'Artificial Intelligence', desc: 'AI insights, auto-grading and smart predictions.' },
-  { icon: <FaCalendarCheck size={24} />, title: 'Attendance & Timetable', desc: 'Smart scheduling and QR attendance in seconds.' },
-  { icon: <FaWallet size={24} />, title: 'Fees & Finance', desc: 'Fee tracking, invoices and payments made easy.' },
+  { icon: <FaUsers size={24} />, title: 'Administration', desc: 'Manage students, staff, and school operations in one place.', path: '/administration' },
+  { icon: <FaGraduationCap size={24} />, title: 'Academics', desc: 'Support teaching, learning, assessments, and student progress.', path: '/academics' },
+  { icon: <FaWallet size={24} />, title: 'Finance', desc: 'Track school fees, invoices, and payments with ease.', status: 'Coming soon' },
 ]
+
+function TimetableAccess() {
+  const { user } = useAuth();
+  const role = String(user?.role || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return role === 'teacher' ? <TeacherTimetablePage /> : <TimetableShell />;
+}
 
 // --- YOUR ORIGINAL PAGE, RENAMED TO HomePage ---
 function HomePage() {
@@ -126,7 +149,11 @@ function HomePage() {
                 <div className="card-icon">{f.icon}</div>
                 <h3>{f.title}</h3>
                 <p>{f.desc}</p>
-                <a href="#">Learn more <FaArrowRight size={12} /></a>
+                {f.status ? (
+                  <span className="card-status">{f.status}</span>
+                ) : (
+                  <Link to={f.path}>Learn more <FaArrowRight size={12} /></Link>
+                )}
               </div>
             ))}
           </div>
@@ -184,19 +211,35 @@ export default function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-                <Route path="/administration" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+                <Route path="/dashboard" element={<ProtectedRoute allowedRoles={['school_admin', 'teacher', 'parent', 'student']}><Dashboard /></ProtectedRoute>} />
+                <Route path="/administration/*" element={<ProtectedRoute allowedRoles={['school_admin']}><AdminDashboard /></ProtectedRoute>} />
                 <Route path="/signup" element={<Signup />} />
-                <Route path="/academics" element={<Navigate to="/academics/learning" replace />} />
-                <Route path="/academics/ai-learning" element={<ProtectedRoute><AILearningPage /></ProtectedRoute>} />
-                <Route path="/academics/ai-learning/upload" element={<ProtectedRoute><UploadQuestionPage /></ProtectedRoute>} />
-                <Route path="/academics/ai-learning/practice" element={<ProtectedRoute><PracticePage /></ProtectedRoute>} />
-                <Route path="/academics/ai-learning/study-plan" element={<ProtectedRoute><StudyPlanPage /></ProtectedRoute>} />
-                <Route path="/finance" element={<ProtectedRoute><ComingSoon /></ProtectedRoute>} />
-                <Route path="/academics/learning" element={<ProtectedRoute><ComingSoon title="STUDENT LEARNING" desc="Personalized learning tools and student progress." /></ProtectedRoute>} />
-                <Route path="/academics/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
-                <Route path="/academics/timetable" element={<ProtectedRoute><ComingSoon title="TIMETABLE" desc="Class schedules and timetable management." /></ProtectedRoute>} />
-                <Route path="/academics/attendance" element={<ProtectedRoute><ComingSoon title="ATTENDANCE" desc="Attendance tracking and reporting." /></ProtectedRoute>} />
+                <Route path="/registration" element={<ProtectedRoute allowedRoles={['teacher', 'parent', 'student']}><SchoolRegistration /></ProtectedRoute>} />
+                <Route path="/school-admin/invitation" element={<SchoolAdminInvitation />} />
+                <Route path="/school-admin/requests" element={<ProtectedRoute allowedRoles={['school_admin']}><SchoolAdminRequests /></ProtectedRoute>} />
+                <Route path="/company/login" element={<CompanyLogin />} />
+                <Route path="/company/enroll" element={<CompanyEnroll />} />
+                <Route path="/company/access" element={<CompanyAccess />} />
+                <Route path="/academics" element={<ProtectedRoute allowedRoles={['school_admin', 'teacher', 'parent', 'student']}><AcademicDashboard /></ProtectedRoute>} />
+                <Route path="/academics/ai-learning" element={<ProtectedRoute allowedRoles={['school_admin', 'teacher', 'parent', 'student']}><AILearningPage /></ProtectedRoute>} />
+                <Route path="/academics/ai-learning/upload" element={<ProtectedRoute allowedRoles={['school_admin', 'teacher', 'parent', 'student']}><UploadQuestionPage /></ProtectedRoute>} />
+                <Route path="/academics/ai-learning/practice" element={<ProtectedRoute allowedRoles={['school_admin', 'teacher', 'parent', 'student']}><PracticePage /></ProtectedRoute>} />
+                <Route path="/academics/ai-learning/study-plan" element={<ProtectedRoute allowedRoles={['school_admin', 'teacher', 'parent', 'student']}><StudyPlanPage /></ProtectedRoute>} />
+                <Route path="/finance" element={<ProtectedRoute allowedRoles={['school_admin']}><ComingSoon /></ProtectedRoute>} />
+                <Route path="/company" element={<CompanyLayout />}>
+                  <Route index element={<Overview />} />
+                  <Route path="schools" element={<Schools />} />
+                  <Route path="schools/:id" element={<SchoolDetail />} />
+                  <Route path="requests" element={<SchoolRequests />} />
+                  <Route path="billing" element={<PlansBilling />} />
+                  <Route path="support" element={<Support />} />
+                  <Route path="system" element={<SystemFlags />} />
+                  <Route path="team" element={<TeamAudit />} />
+                </Route>
+                <Route path="/academics/learning" element={<ProtectedRoute allowedRoles={['school_admin', 'teacher', 'parent', 'student']}><ComingSoon title="STUDENT LEARNING" desc="Personalized learning tools and student progress." /></ProtectedRoute>} />
+                <Route path="/academics/analytics" element={<ProtectedRoute allowedRoles={['school_admin', 'teacher']}><AnalyticsPage /></ProtectedRoute>} />
+                <Route path="/academics/timetable" element={<ProtectedRoute allowedRoles={['school_admin', 'teacher']}><TimetableAccess /></ProtectedRoute>} />
+                <Route path="/academics/attendance" element={<ProtectedRoute allowedRoles={['school_admin']}><ComingSoon title="ATTENDANCE" desc="Attendance tracking and reporting." /></ProtectedRoute>} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </BrowserRouter>

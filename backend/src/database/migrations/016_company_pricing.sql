@@ -1,0 +1,5 @@
+-- Minimum is HARD-CODED as 10000 in code (utils/pricing.js + frontend pricingService.js). It is NOT in this table, so it can never be edited.
+create table if not exists public.pricing_settings (id int primary key, rate int not null default 100 check (rate>0), effective_from date not null default current_date, updated_at timestamptz not null default now());
+insert into public.pricing_settings (id,rate,effective_from) values (1,100,'2026-12-09') on conflict (id) do nothing;
+create table if not exists public.pricing_history (id uuid primary key default gen_random_uuid(), changed_by text, old_rate int, new_rate int, effective_from date, created_at timestamptz not null default now());
+alter table public.pricing_settings enable row level security; alter table public.pricing_history enable row level security;

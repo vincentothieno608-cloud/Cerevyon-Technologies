@@ -1,14 +1,14 @@
-import { createClient } from '@supabase/supabase-js'
-import { env } from '../config/environment.js'
+const { createClient } = require('@supabase/supabase-js')
+const { env } = require('../config/environment')
 
-export const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
   auth: {
     autoRefreshToken: false,
     persistSession: false,
   },
 })
 
-export function createUserClient(accessToken) {
+function createUserClient(accessToken) {
   return createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
     auth: {
       autoRefreshToken: false,
@@ -21,3 +21,5 @@ export function createUserClient(accessToken) {
     },
   })
 }
+
+module.exports = { supabase, createUserClient }

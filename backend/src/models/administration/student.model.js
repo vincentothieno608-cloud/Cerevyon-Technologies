@@ -1,4 +1,4 @@
-const supabase = require('../../config/supabase');
+const { supabase } = require('../../config/supabase');
 exports.create = async (p) => {
   const { data, error } = await supabase.rpc('register_student', { p_full_name: p.full_name, p_grade: p.grade, p_stream_name: p.stream, p_pathway: p.pathway, p_parent_name: p.parent_name, p_relationship: p.relationship, p_parent_phone: p.parent_phone });
   if (error) throw error; return data;

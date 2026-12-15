@@ -1,6 +1,6 @@
-import { createUserClient, supabase } from "../database/supabase.js";
+const { createUserClient, supabase } = require("../database/supabase");
 
-export function createRequireUser({ authClient, createUserClient: createAuthenticatedClient }) {
+function createRequireUser({ authClient, createUserClient: createAuthenticatedClient }) {
   return async function requireUser(request, response, next) {
     const accessToken = request.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
 
@@ -20,7 +20,11 @@ export function createRequireUser({ authClient, createUserClient: createAuthenti
   };
 }
 
-export const requireUser = createRequireUser({
+const requireUser = createRequireUser({
   authClient: supabase,
   createUserClient,
 });
+
+module.exports = requireUser;
+module.exports.createRequireUser = createRequireUser;
+module.exports.requireUser = requireUser;

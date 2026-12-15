@@ -1,0 +1,10 @@
+const r=require('express').Router();
+const c=require('../controllers/timeSlotController');
+const auth=require('../middleware/auth');
+const requireRole=require('../middleware/requireRole');
+r.use(auth);
+r.get('/', requireRole(['school_admin', 'teacher']), c.list);
+r.post('/', requireRole(['school_admin']), c.create);
+r.put('/:id', requireRole(['school_admin']), c.update);
+r.delete('/:id', requireRole(['school_admin']), c.remove);
+module.exports=r;

@@ -94,22 +94,13 @@ function createReportLearner(learner, position, filters) {
 }
 
 export default function AnalyticsPage() {
-  const { currentSchool } = useSchool();
+  const { currentSchool, schoolError } = useSchool();
   const { filters, setFilters, selectedLearner, setSelectedLearner } = useAnalytics();
   const [activeSection, setActiveSection] = useState('dashboard');
   const [search, setSearch] = useState('');
   const [polygonMode, setPolygonMode] = useState('subjects');
 
-  const learners = useMemo(() => ([
-    { admNo: 'ADM001', name: 'Achieng Mary', pathway: 'STEM', stream: '10A', total: 557, mean: 79.6, meanAL: 2.1, scores: { english: 78, kiswahili: 82, mathematics: 85, csl: 80, e1: 79, e2: 76, e3: 77 } },
-    { admNo: 'ADM006', name: 'Mercy Wanjiku', pathway: 'Social Sciences', stream: '10A', total: 543, mean: 77.6, meanAL: 2.3, scores: { english: 88, kiswahili: 85, mathematics: 83, csl: 87, e1: 86, e2: 84, e3: 85 } },
-    { admNo: 'ADM004', name: 'Grace Muthoni', pathway: 'Arts & Sports Science', stream: '10A', total: 540, mean: 77.1, meanAL: 2.4, scores: { english: 84, kiswahili: 86, mathematics: 82, csl: 88, e1: 88, e2: 84, e3: 90 } },
-    { admNo: 'ADM008', name: 'Purity Akinyi', pathway: 'STEM', stream: '10A', total: 530, mean: 75.7, meanAL: 2.6, scores: { english: 83, kiswahili: 80, mathematics: 77, csl: 81, e1: 83, e2: 81, e3: 79 } },
-    { admNo: 'ADM003', name: 'Faith Njeri', pathway: 'Social Sciences', stream: '10A', total: 511, mean: 73.0, meanAL: 2.9, scores: { english: 74, kiswahili: 78, mathematics: 71, csl: 76, e1: 74, e2: 78, e3: 81 } },
-    { admNo: 'ADM007', name: 'Kevin Mwangi', pathway: 'Arts & Sports Science', stream: '10A', total: 506, mean: 72.3, meanAL: 3.0, scores: { english: 79, kiswahili: 77, mathematics: 75, csl: 78, e1: 80, e2: 76, e3: 82 } },
-    { admNo: 'ADM005', name: 'Daniel Otieno', pathway: 'STEM', stream: '10A', total: 486, mean: 69.4, meanAL: 3.4, scores: { english: 72, kiswahili: 76, mathematics: 70, csl: 74, e1: 72, e2: 74, e3: 73 } },
-    { admNo: 'ADM002', name: 'Brian Otieno', pathway: 'STEM', stream: '10A', total: 478, mean: 68.3, meanAL: 3.6, scores: { english: 68, kiswahili: 71, mathematics: 69, csl: 72, e1: 68, e2: 71, e3: 69 } },
-  ]), []);
+  const learners = useMemo(() => [], []);
 
   const filtered = useMemo(() => {
     const query = search.toLowerCase().trim();
@@ -192,7 +183,7 @@ export default function AnalyticsPage() {
   const reportLearner = selected ? createReportLearner(selected, reportPosition || selected.position || 1, filters) : null;
   const reportSchool = {
     code: currentSchool?.code || 'ECS',
-    name: currentSchool?.name || 'Embu County Senior School',
+    name: currentSchool?.name || '',
     county: currentSchool?.county || 'Embu',
     subCounty: currentSchool?.sub_county || currentSchool?.subCounty || 'Manyatta',
     motto: currentSchool?.motto || 'Knowledge is Power',
@@ -220,13 +211,14 @@ export default function AnalyticsPage() {
 
   return (
     <div className="page analytics-page analytics-workspace">
+      {schoolError && <p className="auth-error" role="alert">{schoolError}</p>}
       <header className="analytics-school-header">
         <div className="analytics-school-brand">
           <span className="analytics-school-mark">{(currentSchool?.code || 'C').charAt(0)}</span>
           <div>
             <p className="analytics-brand-name">CEREVYON TECHNOLOGIES</p>
             <p className="analytics-school-name">
-              {currentSchool?.name || 'Embu County Senior School'}
+              {currentSchool?.name || ''}
               {' · Code '}{currentSchool?.code || 'ECS'}
             </p>
           </div>
@@ -492,7 +484,7 @@ export default function AnalyticsPage() {
         <RubricSettingsPage />
       </section>
 
-      <p className="analytics-footer"><FaUsers /> {currentSchool?.name || 'Embu County Senior School'} · CBE Analytics</p>
+      <p className="analytics-footer"><FaUsers /> {currentSchool?.name || ''} · CBE Analytics</p>
     </div>
   );
 }

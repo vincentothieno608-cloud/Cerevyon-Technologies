@@ -180,7 +180,7 @@ export const getLearnerReport = async (admNo, { schoolId, academicYear, term, gr
   return {
     learner: {
       admNo, name: first.student_name, pathway, stream, grade: first.grade,
-      schoolAdmNo: first.adm_no, // Replace with school-based Adm No (e.g. ECS/2026/001) if stored separately
+      schoolAdmNo: first.adm_no,
       classLabel: first.class_label,
     },
     results,

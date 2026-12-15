@@ -45,7 +45,7 @@ export default function StudentManagement() {
           <input required placeholder="Parent / Guardian Name" value={form.parent_name} onChange={e => setForm({ ...form, parent_name: e.target.value })} />
           <select value={form.relationship} onChange={e => setForm({ ...form, relationship: e.target.value })}><option>Mother</option><option>Father</option><option>Guardian</option></select>
           <input required placeholder="Parent Phone (at least 9 digits)" value={form.parent_phone} onChange={e => setForm({ ...form, parent_phone: e.target.value })} />
-          <p className="hint">Adm No auto: ECS/2026/0001. Same phone + name = same parent.</p>
+          <p className="hint">Admission numbers are generated automatically from school records.</p>
           <div className="modal-actions"><button type="button" onClick={() => setShowForm(false)}>Cancel</button><button className="btn-primary" type="submit">Register Student</button></div>
         </form></div>
       )}

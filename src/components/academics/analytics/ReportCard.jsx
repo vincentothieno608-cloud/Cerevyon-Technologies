@@ -18,8 +18,8 @@ import {
 export default function ReportCard({ learner, school }) {
   // Fallback data - for preview when no props passed
   const data = learner || {
-    name: 'Amina Wanjiru',
-    admNo: 'ECS/2026/001',
+    name: '',
+    admNo: '',
     grade: 10,
     stream: '10A',
     pathway: 'STEM',
@@ -64,7 +64,7 @@ export default function ReportCard({ learner, school }) {
 
   const schoolData = school || {
     code: 'ECS',
-    name: 'Embu County Senior School',
+    name: '',
     county: 'Embu',
     subCounty: 'Manyatta',
     motto: 'Competency • Character • Community',

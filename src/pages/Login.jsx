@@ -6,6 +6,7 @@ import { FiMail, FiLock, FiEye, FiEyeOff, FiLogIn, FiKey } from "react-icons/fi"
 import { useAuth } from "../context/AuthContext";
 import { sanitizeEmailInput } from "../utils/sanitizeEmailInput";
 import * as authService from "../services/authService";
+import { verifyCompanyGate } from "../services/companyService";
 import "./Auth.css";
 
 export default function Login() {
@@ -28,20 +29,46 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [canResendConfirmation, setCanResendConfirmation] = useState(false);
 
+  async function getPostLoginPath(authUser) {
+    if (from !== "/dashboard") return from;
+    const profile = await authService.getProfile(authUser.id);
+    if (profile?.role === "teacher" || profile?.role === "parent") return "/registration";
+    if (profile?.role === "school_admin") return "/school-admin/requests";
+    return from;
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError(""); setSuccess("");
     setCanResendConfirmation(false);
     const normalizedEmail = sanitizeEmailInput(email);
+    if (normalizedEmail.toLowerCase() === "cerevyon technologies") {
+      if (!/^\d{18}$/.test(password)) {
+        return setError("Enter the 18-digit company authorization code.");
+      }
+      setLoading(true);
+      try {
+        const gate = await verifyCompanyGate(password);
+        setPassword("");
+        navigate("/company/access", { replace: true, state: gate });
+      } catch (gateError) {
+        setPassword("");
+        setError(gateError.message || "Company access could not be verified.");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       return setError("Please enter a valid email address.");
     }
     if (password.length < 6) return setError("Password must be at least 6 characters.");
     setLoading(true);
     try {
-      await login({ email: normalizedEmail, password, remember });
+      const signedInUser = await login({ email: normalizedEmail, password, remember });
+      const nextPath = await getPostLoginPath(signedInUser);
       setSuccess("Signed in successfully!");
-      setTimeout(() => navigate(from, { replace: true }), 600);
+      setTimeout(() => navigate(nextPath, { replace: true }), 600);
     } catch (err) {
       setError(err.message || "Login failed. Please try again.");
       setCanResendConfirmation(err.code === "email_not_confirmed");
@@ -73,9 +100,10 @@ export default function Login() {
     setSuccess("");
     setLoading(true);
     try {
-      await loginWithPasskey(remember);
+      const signedInUser = await loginWithPasskey(remember);
+      const nextPath = await getPostLoginPath(signedInUser);
       setSuccess("Signed in successfully!");
-      setTimeout(() => navigate(from, { replace: true }), 600);
+      setTimeout(() => navigate(nextPath, { replace: true }), 600);
     } catch (passkeyError) {
       setError(passkeyError instanceof Error ? passkeyError.message : "Passkey sign-in failed.");
     } finally {
@@ -115,7 +143,7 @@ export default function Login() {
           <label htmlFor="password">Password</label>
           <div className="with-icon with-eye">
             <FiLock className="field-icon" />
-            <input id="password" type={showPassword ? "text" : "password"} placeholder="••••••••" value={password} onChange={(e)=>setPassword(e.target.value)} autoComplete="current-password" />
+            <input id="password" type={showPassword ? "text" : "password"} placeholder="••••••••" value={password} onChange={(e)=>setPassword(e.target.value)} autoComplete={email.trim().toLowerCase() === "cerevyon technologies" ? "off" : "current-password"} />
             <button type="button" className="eye" onClick={()=>setShowPassword(v=>!v)} aria-label="Toggle password">
               {showPassword ? <FiEyeOff size={19} /> : <FiEye size={19} />}
             </button>

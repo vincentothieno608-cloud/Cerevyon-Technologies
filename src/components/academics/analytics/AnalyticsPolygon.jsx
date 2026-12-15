@@ -16,8 +16,8 @@ export default function AnalyticsPolygon({
 }) {
   // Fallback if no learner passed (for Dashboard preview)
   const data = learner || {
-    name: 'Amina Wanjiru',
-    admNo: 'ECS/2026/001',
+    name: '',
+    admNo: '',
     competencies: [
       { name: 'Communication', al: 7 },
       { name: 'Critical Thinking', al: 8 },

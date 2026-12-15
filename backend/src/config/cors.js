@@ -1,24 +1,15 @@
-// config/cors.js — CORS for CEREVYON frontend only
-import cors from "cors";
-import { env } from "./environment.js";
+const cors = require('cors');
 
-// Allow: your Vite dev server + your deployed frontend
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:3000",
-  env.FRONTEND_URL,
-].filter(Boolean);
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-export const corsMiddleware = cors({
-  origin: (origin, cb) => {
-    // Allow no-origin requests (Postman, curl, mobile)
-    if (!origin) return cb(null, true);
-    if (allowedOrigins.includes(origin)) return cb(null, true);
-    return cb(new Error(`CORS blocked: ${origin} not allowed`));
-  },
+const corsOptions = {
+  origin: allowedOrigins,
   credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-});
+  methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
+  allowedHeaders: ['Content-Type','Authorization','x-school-id']
+};
 
-export default corsMiddleware;
+module.exports = cors(corsOptions);

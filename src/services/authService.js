@@ -64,7 +64,7 @@ export function clearLegacyBackendSession() {
   }
 }
 
-export async function signup({ fullName, email, password, role = "student" }) {
+export async function signup({ fullName, email, phone, password, role = "parent" }) {
   ensureConfigured();
   setRememberSession(true);
   try {
@@ -72,7 +72,7 @@ export async function signup({ fullName, email, password, role = "student" }) {
       email: email.trim().toLowerCase(),
       password,
       options: {
-        data: { full_name: fullName.trim(), role },
+        data: { full_name: fullName.trim(), phone: phone?.trim() || null, role },
         emailRedirectTo: getRedirectUrl("/login"),
       },
     });
@@ -98,6 +98,25 @@ export async function login({ email, password, remember = true }) {
   } finally {
     clearRememberSession();
   }
+}
+
+export async function reauthenticate(password) {
+  ensureConfigured();
+  if (typeof password !== "string" || !password) {
+    throw new Error("Enter your password to confirm this action.");
+  }
+  const { data: current, error: userError } = await supabase.auth.getUser();
+  if (userError) throw normalizeAuthError(userError, "Unable to verify your sign-in.");
+  if (!current.user?.email) throw new Error("The signed-in account does not have an email address.");
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: current.user.email,
+    password,
+  });
+  if (error) throw normalizeAuthError(error, "Reauthentication failed.");
+  if (!data.session || data.user?.id !== current.user.id) {
+    throw new Error("Reauthentication did not verify the current account.");
+  }
+  return data.user;
 }
 
 export async function resendSignupConfirmation(email) {
@@ -153,7 +172,7 @@ export async function getProfile(userId) {
   ensureConfigured();
   const { data, error } = await supabase
     .from("user_profiles")
-    .select("id, email, full_name, role, created_at")
+    .select("id, email, full_name, phone, role, created_at")
     .eq("id", userId)
     .maybeSingle();
   if (error) throw normalizeAuthError(error, "Unable to load your profile.");
@@ -182,6 +201,32 @@ export async function resetPassword(password) {
   if (error) throw normalizeAuthError(error, "Unable to update the password.");
   if (!data.user) throw new Error("Supabase Auth did not confirm the password update.");
   return { message: "Password updated successfully." };
+}
+
+export async function acceptSchoolAdminInvitation({ fullName, password }) {
+  ensureConfigured();
+  const { data: current, error: sessionError } = await supabase.auth.getUser();
+  if (sessionError) throw normalizeAuthError(sessionError, "This invitation link is invalid or expired.");
+  if (!current.user) throw new Error("Open the invitation from the email on the account you are registering.");
+
+  const profile = await getProfile(current.user.id);
+  if (profile?.role !== "school_admin") {
+    const { data: hasInvitation, error: invitationError } = await supabase.rpc("has_pending_school_admin_invitation");
+    if (invitationError) throw normalizeAuthError(invitationError, "Unable to verify this School Admin invitation.");
+    if (!hasInvitation) throw new Error("This invitation is not linked to an active School Admin appointment.");
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password,
+    data: { full_name: fullName.trim() },
+  });
+  if (error) throw normalizeAuthError(error, "Unable to complete the School Admin account.");
+
+  const updatedProfile = await getProfile(current.user.id);
+  if (updatedProfile?.role !== "school_admin") {
+    throw new Error("This invitation is not linked to an active School Admin appointment.");
+  }
+  return updatedProfile;
 }
 
 export async function loginWithGoogle(remember = true, redirectPath = "/dashboard") {

@@ -7,6 +7,8 @@
 // Only Major Admin can change it - via setSchoolForAdmin() in Administration.
 // Icons: none needed - context only
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../../AuthContext';
+import { supabase } from '../../../services/supabaseClient';
 
 const SchoolContext = createContext(null);
 
@@ -15,12 +17,12 @@ const SCHOOL_KEY = 'cerevyon-current-school-v1';
 
 // Fallback if no school has been registered yet (dev / first run)
 const FALLBACK_SCHOOL = {
-  id: 'greenwood-high',
-  name: 'Greenwood High School',
-  code: 'GHS',
-  county: 'Embu',
-  subCounty: 'Embu West',
-  motto: 'Excellence Through Discipline',
+  id: null,
+  name: '',
+  code: '',
+  county: '',
+  subCounty: '',
+  motto: '',
   principal: '',
   contact: '',
   badge: '', // URL to school badge / logo
@@ -31,19 +33,71 @@ const loadStoredSchool = () => {
   try {
     const raw = localStorage.getItem(SCHOOL_KEY);
     if (!raw) return FALLBACK_SCHOOL;
-    return { ...FALLBACK_SCHOOL, ...JSON.parse(raw), isRegistered: true };
+    localStorage.removeItem(SCHOOL_KEY);
+    return FALLBACK_SCHOOL;
   } catch {
     return FALLBACK_SCHOOL;
   }
 };
 
 export function SchoolProvider({ children, initialSchool }) {
+  const { user, loading: authLoading } = useAuth();
   // initialSchool: passed from App.jsx after login / registration.
   // If provided, it WINS over localStorage - because login knows the account's school.
   const [currentSchool, setCurrentSchoolState] = useState(() => {
     if (initialSchool) return { ...FALLBACK_SCHOOL, ...initialSchool, isRegistered: true };
     return loadStoredSchool();
   });
+  const [schoolError, setSchoolError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    if (authLoading) return () => { active = false; };
+    if (!user?.id) {
+      setCurrentSchoolState(FALLBACK_SCHOOL);
+      setSchoolError('');
+      return () => { active = false; };
+    }
+
+    async function loadSchool() {
+      const schoolFields = 'id, name, code, county, motto, badge_url';
+      const { data: ownedSchool, error: ownerError } = await supabase
+        .from('schools')
+        .select(schoolFields)
+        .eq('owner_id', user.id)
+        .maybeSingle();
+      if (ownerError) throw ownerError;
+
+      let school = ownedSchool;
+      if (!school) {
+        const { data: memberships, error: membershipError } = await supabase
+          .from('school_memberships')
+          .select(`school_id, schools(${schoolFields})`)
+          .eq('user_id', user.id)
+          .eq('status', 'approved')
+          .order('created_at', { ascending: true })
+          .limit(2);
+        if (membershipError) throw membershipError;
+        const linkedSchools = (memberships || []).map((membership) => membership.schools).filter(Boolean);
+        school = linkedSchools.length === 1 ? linkedSchools[0] : null;
+      }
+
+      if (!active) return;
+      setSchoolError('');
+      setCurrentSchoolState(school
+        ? { ...FALLBACK_SCHOOL, ...school, isRegistered: true }
+        : FALLBACK_SCHOOL);
+    }
+
+    loadSchool().catch((loadError) => {
+      if (!active) return;
+      console.error('Unable to load the account school.', loadError);
+      setSchoolError('Unable to load your approved school. Please retry after your school link is approved.');
+      setCurrentSchoolState(FALLBACK_SCHOOL);
+    });
+
+    return () => { active = false; };
+  }, [authLoading, user?.id]);
 
   // Persist - so teacher leaves, new teacher logs into SAME account, SAME school shows
   useEffect(() => {
@@ -79,6 +133,7 @@ export function SchoolProvider({ children, initialSchool }) {
   // Teachers use this - READ ONLY. No dropdown, no selection.
   const value = useMemo(() => ({
     currentSchool,
+    schoolError,
     // Aliases used by pages:
     school: currentSchool,
     schoolId: currentSchool.id,

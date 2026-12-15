@@ -1,9 +1,9 @@
-import { supabase } from "../database/supabase.js";
-import { requireUser } from "./require-user.js";
+const { supabase } = require("../database/supabase");
+const { requireUser } = require("./require-user");
 
-export const protect = requireUser;
+const protect = requireUser;
 
-export function requireRole(...roles) {
+function requireRole(...roles) {
   return async (request, response, next) => {
     if (!request.user) {
       return response.status(401).json({ error: "Sign in is required." });
@@ -24,3 +24,7 @@ export function requireRole(...roles) {
     return next();
   };
 }
+
+module.exports = protect;
+module.exports.protect = protect;
+module.exports.requireRole = requireRole;

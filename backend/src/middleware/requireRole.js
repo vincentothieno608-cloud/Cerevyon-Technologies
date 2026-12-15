@@ -1,35 +1,55 @@
-import { supabase } from '../database/supabase.js'
+const { supabase } = require('../database/supabase');
 
-const roleAliases = {
-  admin: 'Major Admin',
-  'Major Admin': 'Major Admin',
-  principal: 'Principal',
-  Principal: 'Principal',
-  deputy: 'Deputy',
-  Deputy: 'Deputy',
-  teacher: 'Teacher',
-  Teacher: 'Teacher',
-  bursar: 'Bursar',
-  librarian: 'Librarian',
+const ROLE_ALIASES = new Map([
+  ['admin', 'school_admin'],
+  ['major_admin', 'school_admin'],
+  ['principal', 'school_admin'],
+  ['deputy', 'school_admin'],
+  ['school_admin', 'school_admin'],
+  ['school_administrator', 'school_admin'],
+  ['teacher', 'teacher'],
+  ['parent', 'parent'],
+  ['student', 'student'],
+]);
+
+function normalizeRole(value) {
+  const key = String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return ROLE_ALIASES.get(key) || null;
 }
 
-export function requireRole(allowed = []) {
-  return async (req, res, next) => {
-    if (!req.user) return res.status(401).json({ success: false, message: 'Not authenticated' })
+function createRequireRole({ databaseClient }) {
+  return function requireRole(allowed = []) {
+    const permittedRoles = new Set(allowed.map(normalizeRole).filter(Boolean));
 
-    const { data: profile, error } = await supabase
-      .from('user_profiles')
-      .select('role')
-      .eq('id', req.user.id)
-      .maybeSingle()
+    return async (request, response, next) => {
+      if (!request.user) {
+        return response.status(401).json({ error: 'Sign in is required.' });
+      }
 
-    if (error) return next(error)
+      let role = normalizeRole(request.user.role);
+      if (!role) {
+        const { data: profile, error } = await databaseClient
+          .from('user_profiles')
+          .select('role')
+          .eq('id', request.user.id)
+          .maybeSingle();
 
-    const role = roleAliases[profile?.role] || roleAliases[req.user.user_metadata?.role] || 'student'
-    if (allowed.length && !allowed.includes(role)) {
-      return res.status(403).json({ success: false, message: `Only ${allowed.join(' / ')} can do this` })
-    }
-    req.user.role = role
-    next()
-  }
+        if (error) return next(error);
+        role = normalizeRole(profile?.role);
+      }
+
+      if (!role || !permittedRoles.has(role)) {
+        return response.status(403).json({ error: 'You do not have permission to access this feature.' });
+      }
+
+      request.user.role = role;
+      return next();
+    };
+  };
 }
+
+const requireRole = createRequireRole({ databaseClient: supabase });
+
+module.exports = requireRole;
+module.exports.createRequireRole = createRequireRole;
+module.exports.normalizeRole = normalizeRole;

@@ -59,14 +59,10 @@ const gradeFromMarks = (marks) => {
 };
 
 const initialStudents = [
-  { id: 1, name: 'Achieng Mary', adm: 'ADM001', pathway: 'STEM', marks: { english: 78, kiswahili: 82, mathematics: 85, csl: 80, e1: 79, e2: 76, e3: 77 }, rubrics: { pe: 'Exceeding Expectations', ict: 'Meeting Expectations', pastoral: 'Exceeding Expectations' } },
-  { id: 2, name: 'Brian Otieno', adm: 'ADM002', pathway: 'STEM', marks: { english: 68, kiswahili: 71, mathematics: 69, csl: 72, e1: 68, e2: 71, e3: 69 }, rubrics: { pe: 'Meeting Expectations', ict: 'Meeting Expectations', pastoral: 'Approaching Expectations' } },
-  { id: 3, name: 'Faith Njeri', adm: 'ADM003', pathway: 'Social Sciences', marks: { english: 74, kiswahili: 78, mathematics: 71, csl: 76, e1: 74, e2: 78, e3: 81 }, rubrics: { pe: 'Meeting Expectations', ict: 'Exceeding Expectations', pastoral: 'Meeting Expectations' } },
-  { id: 4, name: 'Grace Muthoni', adm: 'ADM004', pathway: 'Arts & Sports Science', marks: { english: 84, kiswahili: 86, mathematics: 82, csl: 88, e1: 88, e2: 84, e3: 90 }, rubrics: { pe: 'Exceeding Expectations', ict: 'Meeting Expectations', pastoral: 'Exceeding Expectations' } },
-  { id: 5, name: 'Daniel Otieno', adm: 'ADM005', pathway: 'STEM', marks: { english: 72, kiswahili: 76, mathematics: 70, csl: 74, e1: 72, e2: 74, e3: 73 }, rubrics: { pe: 'Approaching Expectations', ict: 'Meeting Expectations', pastoral: 'Meeting Expectations' } },
-  { id: 6, name: 'Mercy Wanjiku', adm: 'ADM006', pathway: 'Social Sciences', marks: { english: 88, kiswahili: 85, mathematics: 83, csl: 87, e1: 86, e2: 84, e3: 85 }, rubrics: { pe: 'Exceeding Expectations', ict: 'Exceeding Expectations', pastoral: 'Exceeding Expectations' } },
-  { id: 7, name: 'Kevin Mwangi', adm: 'ADM007', pathway: 'Arts & Sports Science', marks: { english: 79, kiswahili: 77, mathematics: 75, csl: 78, e1: 80, e2: 76, e3: 82 }, rubrics: { pe: 'Exceeding Expectations', ict: 'Approaching Expectations', pastoral: 'Meeting Expectations' } },
-  { id: 8, name: 'Purity Akinyi', adm: 'ADM008', pathway: 'STEM', marks: { english: 83, kiswahili: 80, mathematics: 77, csl: 81, e1: 83, e2: 81, e3: 79 }, rubrics: { pe: 'Meeting Expectations', ict: 'Meeting Expectations', pastoral: 'Meeting Expectations' } },
+  { id: 1, name: '', adm: '', pathway: '', marks: {}, rubrics: {} },
+  { id: 2, name: '', adm: '', pathway: '', marks: {}, rubrics: {} },
+  { id: 3, name: '', adm: '', pathway: '', marks: {}, rubrics: {} },
+  { id: 4, name: '', adm: '', pathway: '', marks: {}, rubrics: {} },
 ];
 
 export default function ResultEntryForm({ filters, onChange }) {
@@ -76,7 +72,7 @@ export default function ResultEntryForm({ filters, onChange }) {
     subject: 'Biology',
     assessmentType: 'CAT',
     term: 'Term 2 2026',
-    school: 'Greenwood High School',
+    school: '',
     classLabel: 'Form 4 Science',
     pathwayFilter: 'All',
     academicYear: '2025 - 2026',
@@ -153,7 +149,7 @@ export default function ResultEntryForm({ filters, onChange }) {
           </div>
         </div>
         <div className="header-right">
-          <span><FaSchool /> {values.school || 'Greenwood High School'}</span>
+          <span><FaSchool /> {values.school || ''}</span>
           <span><FaCalendarAlt /> Academic Year: {values.academicYear || '2025 - 2026'}</span>
           <span>{values.term}</span>
         </div>

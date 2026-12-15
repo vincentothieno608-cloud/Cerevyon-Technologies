@@ -22,16 +22,7 @@ export default function RankingTable({ learners, title = 'Rankings', onLearnerCl
   const [gradeFilter, setGradeFilter] = useState('All');
 
   // Fallback sample data - for preview when no props passed
-  const sample = [
-    { admNo: 'ECS/2026/001', name: 'Amina Wanjiru', grade: 10, stream: '10A', pathway: 'STEM', totalPoints: 52, meanScore: 78.5, meanAL: 7.43, level: 'EE2', overallPosition: 1, streamPosition: 1, pathwayPosition: 1 },
-    { admNo: 'ECS/2026/002', name: 'Brian Otieno', grade: 10, stream: '10A', pathway: 'STEM', totalPoints: 49, meanScore: 74.2, meanAL: 7.0, level: 'EE2', overallPosition: 2, streamPosition: 2, pathwayPosition: 2 },
-    { admNo: 'ECS/2026/003', name: 'Faith Njeri', grade: 10, stream: '10B', pathway: 'Social Sciences', totalPoints: 47, meanScore: 71.8, meanAL: 6.71, level: 'ME1', overallPosition: 3, streamPosition: 1, pathwayPosition: 1 },
-    { admNo: 'ECS/2026/004', name: 'David Kamau', grade: 10, stream: '10A', pathway: 'STEM', totalPoints: 45, meanScore: 68.4, meanAL: 6.43, level: 'ME1', overallPosition: 4, streamPosition: 3, pathwayPosition: 3 },
-    { admNo: 'ECS/2026/005', name: 'Grace Muthoni', grade: 10, stream: '10B', pathway: 'Arts & Sports Science', totalPoints: 44, meanScore: 66.9, meanAL: 6.29, level: 'ME1', overallPosition: 5, streamPosition: 2, pathwayPosition: 1 },
-    { admNo: 'ECS/2026/006', name: 'Kevin Maina', grade: 10, stream: '10B', pathway: 'Social Sciences', totalPoints: 41, meanScore: 62.1, meanAL: 5.86, level: 'ME2', overallPosition: 6, streamPosition: 3, pathwayPosition: 2 },
-    { admNo: 'ECS/2026/007', name: 'Sarah Wambui', grade: 10, stream: '10A', pathway: 'Arts & Sports Science', totalPoints: 38, meanScore: 58.3, meanAL: 5.43, level: 'ME2', overallPosition: 7, streamPosition: 4, pathwayPosition: 2 },
-    { admNo: 'ECS/2026/008', name: 'John Mwangi', grade: 10, stream: '10B', pathway: 'STEM', totalPoints: 33, meanScore: 51.2, meanAL: 4.71, level: 'AE1', overallPosition: 8, streamPosition: 4, pathwayPosition: 4 },
-  ];
+  const sample = [];
 
   const rows = Array.isArray(learners) ? learners : sample;
   const getPosition = (learner, type) => learner[type] ?? learner.position ?? 0;
@@ -102,7 +93,7 @@ export default function RankingTable({ learners, title = 'Rankings', onLearnerCl
         <div className="search-box">
           <FaSearch />
           <input
-            placeholder="Search by Adm No or Name... e.g. ECS/2026/001"
+            placeholder="Search by admission number or name"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

@@ -18,15 +18,15 @@ export default function SubjectAnalytics({ subjects }) {
   // Sample data - replaced by API in real app
   // Fixed CBE order: Rows 1-4 Core, Rows 5-7 Electives (STEM example)
   const sample = [
-    { name: 'English', type: 'Core', meanScore: 65.2, meanAL: 5.9, ee: 18, me: 54, ae: 20, be: 8, topLearner: 'Faith Njeri', topRubric: 'EE2', trend: 'up', trendText: '+1.2%' },
-    { name: 'Kiswahili', type: 'Core', meanScore: 74.1, meanAL: 6.8, ee: 32, me: 52, ae: 12, be: 4, topLearner: 'Amina Wanjiru', topRubric: 'EE2', trend: 'up', trendText: '+2.4%' },
-    { name: 'Mathematics - Core', type: 'Core', meanScore: 70.5, meanAL: 6.5, ee: 28, me: 55, ae: 12, be: 5, topLearner: 'Amina Wanjiru', topRubric: 'EE1', trend: 'up', trendText: '+1.8%' },
-    { name: 'Mathematics - Essential', type: 'Core', meanScore: 66.8, meanAL: 6.1, ee: 20, me: 58, ae: 16, be: 6, topLearner: 'Faith Njeri', topRubric: 'ME1', trend: 'down', trendText: '-0.6%' },
-    { name: 'Community Service Learning (CSL)', type: 'Core', meanScore: 68.0, meanAL: 6.2, ee: 24, me: 58, ae: 14, be: 4, topLearner: 'Grace Muthoni', topRubric: 'EE2', trend: 'up', trendText: '+3.1%' },
-    { name: 'Biology', type: 'Elective - STEM', meanScore: 72.4, meanAL: 6.7, ee: 30, me: 54, ae: 12, be: 4, topLearner: 'Amina Wanjiru', topRubric: 'EE2', trend: 'up', trendText: '+2.0%' },
-    { name: 'Chemistry', type: 'Elective - STEM', meanScore: 68.2, meanAL: 6.3, ee: 22, me: 56, ae: 16, be: 6, topLearner: 'Brian Otieno', topRubric: 'EE2', trend: 'down', trendText: '-1.1%' },
-    { name: 'Physics', type: 'Elective - STEM', meanScore: 75.1, meanAL: 6.9, ee: 35, me: 52, ae: 10, be: 3, topLearner: 'Amina Wanjiru', topRubric: 'EE2', trend: 'up', trendText: '+2.8%' },
-    { name: 'History', type: 'Elective - Social Sciences', meanScore: 67.5, meanAL: 6.2, ee: 21, me: 57, ae: 17, be: 5, topLearner: 'Faith Njeri', topRubric: 'ME1', trend: 'up', trendText: '+0.9%' },
+    { name: 'English', type: 'Core', meanScore: 65.2, meanAL: 5.9, ee: 18, me: 54, ae: 20, be: 8, topLearner: '', topRubric: 'EE2', trend: 'up', trendText: '+1.2%' },
+    { name: 'Kiswahili', type: 'Core', meanScore: 74.1, meanAL: 6.8, ee: 32, me: 52, ae: 12, be: 4, topLearner: '', topRubric: 'EE2', trend: 'up', trendText: '+2.4%' },
+    { name: 'Mathematics - Core', type: 'Core', meanScore: 70.5, meanAL: 6.5, ee: 28, me: 55, ae: 12, be: 5, topLearner: '', topRubric: 'EE1', trend: 'up', trendText: '+1.8%' },
+    { name: 'Mathematics - Essential', type: 'Core', meanScore: 66.8, meanAL: 6.1, ee: 20, me: 58, ae: 16, be: 6, topLearner: '', topRubric: 'ME1', trend: 'down', trendText: '-0.6%' },
+    { name: 'Community Service Learning (CSL)', type: 'Core', meanScore: 68.0, meanAL: 6.2, ee: 24, me: 58, ae: 14, be: 4, topLearner: '', topRubric: 'EE2', trend: 'up', trendText: '+3.1%' },
+    { name: 'Biology', type: 'Elective - STEM', meanScore: 72.4, meanAL: 6.7, ee: 30, me: 54, ae: 12, be: 4, topLearner: '', topRubric: 'EE2', trend: 'up', trendText: '+2.0%' },
+    { name: 'Chemistry', type: 'Elective - STEM', meanScore: 68.2, meanAL: 6.3, ee: 22, me: 56, ae: 16, be: 6, topLearner: '', topRubric: 'EE2', trend: 'down', trendText: '-1.1%' },
+    { name: 'Physics', type: 'Elective - STEM', meanScore: 75.1, meanAL: 6.9, ee: 35, me: 52, ae: 10, be: 3, topLearner: '', topRubric: 'EE2', trend: 'up', trendText: '+2.8%' },
+    { name: 'History', type: 'Elective - Social Sciences', meanScore: 67.5, meanAL: 6.2, ee: 21, me: 57, ae: 17, be: 5, topLearner: '', topRubric: 'ME1', trend: 'up', trendText: '+0.9%' },
     { name: 'Business Studies', type: 'Elective - Social Sciences', meanScore: 69.3, meanAL: 6.4, ee: 25, me: 56, ae: 14, be: 5, topLearner: 'Kevin Maina', topRubric: 'EE2', trend: 'up', trendText: '+1.5%' },
   ];
 

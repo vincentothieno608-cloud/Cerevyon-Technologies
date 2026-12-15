@@ -1,5 +1,5 @@
-import { Router } from 'express'
-import { requireUser } from '../middleware/require-user.js'
+const { Router } = require('express')
+const { requireUser } = require('../middleware/require-user')
 
 const router = Router()
 const schoolColumns = 'id, name, email, phone, address, created_at'
@@ -60,4 +60,4 @@ router.post('/', async (request, response) => {
   response.status(201).json({ school: data })
 })
 
-export default router
+module.exports = router

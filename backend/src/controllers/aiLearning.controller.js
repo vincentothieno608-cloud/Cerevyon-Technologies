@@ -9,7 +9,7 @@ const getContext = (req) => {
   const user = req.user || {};
   return {
     userId: user.id || user.userId || null,
-    schoolId: user.school_id || user.schoolId || req.schoolId || null,
+    schoolId: req.school_id,
   };
 };
 

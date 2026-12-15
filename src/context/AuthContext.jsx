@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import * as authService from "../services/authService";
 import { supabase } from "../services/supabaseClient";
+import { authenticatedRequest } from "../api.js";
 
 const AuthContext = createContext(null);
 
@@ -12,7 +13,8 @@ function toAppUser(authUser, profile) {
     email,
     name,
     fullName: name,
-    role: profile?.role || "student",
+    phone: profile?.phone || authUser.user_metadata?.phone || "",
+    role: profile?.role || null,
     createdAt: profile?.created_at || authUser.created_at,
   };
 }
@@ -21,8 +23,17 @@ export function AuthProvider({ children }) {
   const [authUser, setAuthUser] = useState(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [user, setUser] = useState(null);
+  const [companyRole, setCompanyRole] = useState(null);
+  const [companyName, setCompanyName] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const refreshProfile = useCallback(async () => {
+    if (!authUser) return null;
+    const profile = await authService.getProfile(authUser.id);
+    setUser(toAppUser(authUser, profile));
+    return profile;
+  }, [authUser]);
 
   useEffect(() => {
     let active = true;
@@ -62,17 +73,15 @@ export function AuthProvider({ children }) {
     if (!sessionReady) return () => { active = false; };
     if (!authUser) {
       setUser(null);
+      setCompanyRole(null);
+      setCompanyName(null);
       setLoading(false);
       return () => { active = false; };
     }
 
     setLoading(true);
     setError("");
-    authService.getProfile(authUser.id)
-      .then((profile) => {
-        if (active) setUser(toAppUser(authUser, profile));
-      })
-      .catch((profileError) => {
+    refreshProfile().catch((profileError) => {
         if (!active) return;
         console.error("Unable to load the Supabase user profile.", profileError);
         setError("Your account is signed in, but its profile could not be loaded.");
@@ -83,11 +92,30 @@ export function AuthProvider({ children }) {
       });
 
     return () => { active = false; };
-  }, [authUser, sessionReady]);
+  }, [authUser, refreshProfile, sessionReady]);
+
+  useEffect(() => {
+    if (!authUser) return undefined;
+    const refresh = () => {
+      refreshProfile().catch((profileError) => {
+        console.error("Unable to refresh the Supabase user profile.", profileError);
+      });
+    };
+    const interval = window.setInterval(refresh, 60000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [authUser, refreshProfile]);
 
   const signup = useCallback(async (details) => {
     const result = await authService.signup(details);
-    if (result.session) setAuthUser(result.user);
+    if (result.session) {
+      setCompanyRole(null);
+      setCompanyName(null);
+      setAuthUser(result.user);
+    }
     return {
       user: result.user,
       needsEmailConfirmation: result.needsEmailConfirmation,
@@ -96,12 +124,16 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const signedInUser = await authService.login(credentials);
+    setCompanyRole(null);
+    setCompanyName(null);
     setAuthUser(signedInUser);
     return signedInUser;
   }, []);
 
   const loginWithPasskey = useCallback(async (remember) => {
     const signedInUser = await authService.loginWithPasskey(remember);
+    setCompanyRole(null);
+    setCompanyName(null);
     setAuthUser(signedInUser);
     return signedInUser;
   }, []);
@@ -112,11 +144,27 @@ export function AuthProvider({ children }) {
     } finally {
       setAuthUser(null);
       setUser(null);
+      setCompanyRole(null);
+      setCompanyName(null);
     }
   }, []);
 
+  const loadCompanyAccess = useCallback(async () => {
+    const response = await authenticatedRequest("/api/company/team/access");
+    const role = response?.data?.role || null;
+    setCompanyRole(role);
+    setCompanyName(role ? response?.data?.name || null : null);
+    return role;
+  }, []);
+
   const value = {
-    user,
+    user: user ? {
+      ...user,
+      companyRole,
+      companyName,
+      name: companyName || user.name,
+      fullName: companyName || user.fullName,
+    } : user,
     isAuthenticated: !!authUser,
     loading,
     error,
@@ -124,6 +172,8 @@ export function AuthProvider({ children }) {
     login,
     loginWithPasskey,
     logout,
+    loadCompanyAccess,
+    refreshProfile,
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

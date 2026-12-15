@@ -1,0 +1,102 @@
+.succession-panel {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #d5e4d8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.succession-panel h2,
+.succession-panel h3 {
+  margin-top: 0;
+}
+
+.succession-panel > p,
+.succession-muted {
+  color: #53645a;
+}
+
+.succession-invite-form,
+.succession-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.succession-invite-form label,
+.succession-password {
+  display: grid;
+  flex: 1 1 240px;
+  gap: 6px;
+}
+
+.succession-panel input,
+.succession-panel select {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #b8c9bc;
+  border-radius: 6px;
+}
+
+.succession-panel button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #167447;
+  color: #fff;
+  cursor: pointer;
+}
+
+.succession-panel button.secondary {
+  border: 1px solid #b8c9bc;
+  background: #fff;
+  color: #25352a;
+}
+
+.succession-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.succession-invitation {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid #d5e4d8;
+  border-radius: 8px;
+}
+
+.succession-invitation small,
+.succession-list small {
+  color: #66756a;
+}
+
+.succession-list {
+  padding: 0;
+  list-style: none;
+}
+
+.succession-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.succession-password {
+  margin-top: 16px;
+}
+
+.succession-error {
+  color: #b42318 !important;
+}
+
+.succession-success {
+  color: #167447 !important;
+}

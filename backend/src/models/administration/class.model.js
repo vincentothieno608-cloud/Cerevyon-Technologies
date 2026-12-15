@@ -1,4 +1,4 @@
-const supabase = require('../../config/supabase');
+const { supabase } = require('../../config/supabase');
 exports.listClasses = async (schoolId) => { const { data, error } = await supabase.from('classes').select('*, class_streams(*, streams(name))').eq('school_id', schoolId).order('grade'); if (error) throw error; return data; };
 exports.listStreams = async (schoolId) => { const { data, error } = await supabase.from('streams').select('*').eq('school_id', schoolId).order('name'); if (error) throw error; return data; };
 exports.listSubjects = async (schoolId) => { const { data, error } = await supabase.from('subjects').select('*').eq('school_id', schoolId).order('name'); if (error) throw error; return data; };

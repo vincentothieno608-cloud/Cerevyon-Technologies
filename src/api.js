@@ -1,7 +1,9 @@
 import { supabase } from "./services/supabaseClient";
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
 export async function getBackendHealth(signal) {
-  const response = await fetch('/api/health', { signal })
+  const response = await fetch(`${API_BASE_URL}/api/health`, { signal })
 
   if (!response.ok) {
     throw new Error(`Backend health check failed with status ${response.status}`)
@@ -10,7 +12,7 @@ export async function getBackendHealth(signal) {
   return response.json()
 }
 
-async function authenticatedRequest(path, options = {}) {
+export async function authenticatedRequest(path, options = {}) {
   const { data: { session }, error: sessionError } = await supabase.auth.getSession()
   if (sessionError) {
     throw sessionError
@@ -22,22 +24,22 @@ async function authenticatedRequest(path, options = {}) {
   const headers = new Headers(options.headers)
   headers.set('Authorization', `Bearer ${session.access_token}`)
 
-  if (options.body) {
+  if (options.body && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json')
   }
 
-  const response = await fetch(path, { ...options, headers })
-  let result
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers })
+  const responseBody = await response.text()
+  let result = null
   try {
-    result = await response.json()
+    result = responseBody ? JSON.parse(responseBody) : null
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error
     if (response.ok) throw new Error('The server returned an invalid response.')
-    result = {}
   }
 
   if (!response.ok) {
-    throw new Error(result.error || `Request failed with status ${response.status}`)
+    throw new Error(result?.error || result?.message || `Request failed with status ${response.status}`)
   }
 
   return result

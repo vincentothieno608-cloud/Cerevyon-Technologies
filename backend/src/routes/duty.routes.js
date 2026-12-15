@@ -1,0 +1,2 @@
+const r=require('express').Router(); const c=require('../controllers/dutyController'); const auth=require('../middleware/auth'); const requireRole=require('../middleware/requireRole'); r.use(auth, requireRole(['school_admin']));
+r.get('/',c.list); r.post('/',c.create); r.put('/:id',c.update); r.delete('/:id',c.remove); module.exports=r;

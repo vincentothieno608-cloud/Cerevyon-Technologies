@@ -1,7 +1,4 @@
-// config/environment.js — Single source of truth for env vars
-// Paste this file as-is. Never hardcode secrets in code.
-import dotenv from "dotenv";
-dotenv.config();
+require('dotenv').config();
 
 function required(name, fallback) {
   const v = process.env[name] || fallback;
@@ -9,11 +6,25 @@ function required(name, fallback) {
   return v;
 }
 
-export const env = {
+const env = {
   NODE_ENV: process.env.NODE_ENV || "development",
   PORT: Number(process.env.PORT || 3001),
   FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:5173",
+  COMPANY_BOOTSTRAP_CODE_HASH: process.env.COMPANY_BOOTSTRAP_CODE_HASH || "",
   SUPABASE_URL: required("SUPABASE_URL"),
   SUPABASE_ANON_KEY: required("SUPABASE_ANON_KEY"),
   SUPABASE_SERVICE_ROLE_KEY: required("SUPABASE_SERVICE_ROLE_KEY"),
+  supabase: {
+    url: required("SUPABASE_URL"),
+    serviceKey: required("SUPABASE_SERVICE_ROLE_KEY"),
+  },
+  daraja: {
+    key: process.env.DARAJA_CONSUMER_KEY,
+    secret: process.env.DARAJA_CONSUMER_SECRET,
+    shortcode: process.env.DARAJA_SHORTCODE,
+    passkey: process.env.DARAJA_PASSKEY,
+    callback: process.env.DARAJA_CALLBACK_URL,
+  },
 };
+
+module.exports = { ...env, env };

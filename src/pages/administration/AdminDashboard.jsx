@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { FaUsers, FaChalkboardTeacher, FaUserFriends, FaSchool, FaLayerGroup } from 'react-icons/fa';
 import { getDashboard, getSchool } from '../../services/administrationService';
 import StatCard from '../../components/administration/StatCard';
@@ -23,10 +24,12 @@ const TABS = [
 ];
 
 export default function AdminDashboard() {
+  const navigate = useNavigate();
+  const { '*': tabPath } = useParams();
+  const tab = tabPath || 'students';
   const [school, setSchool] = useState(null);
   const [counts, setCounts] = useState({ students: 0, staff: 0, parents: 0, classes: 0, streams: 0 });
   const [activity, setActivity] = useState([]);
-  const [tab, setTab] = useState('students');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -53,7 +56,11 @@ export default function AdminDashboard() {
         <StatCard label="Classes" value={counts.classes} icon={<FaSchool />} />
         <StatCard label="Streams" value={counts.streams} icon={<FaLayerGroup />} />
       </div>
-      <AdminTabs tabs={TABS} active={tab} onChange={setTab} />
+      <AdminTabs
+        tabs={TABS}
+        active={tab}
+        onChange={(nextTab) => navigate(`/administration/${nextTab}`)}
+      />
       {tab === 'students' && <StudentManagement />}
       {tab === 'staff' && <StaffManagement />}
       {tab === 'parents' && <ParentManagement />}

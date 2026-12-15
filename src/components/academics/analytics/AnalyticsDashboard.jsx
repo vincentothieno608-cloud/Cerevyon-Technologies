@@ -24,14 +24,14 @@ import SubjectAnalytics from './SubjectAnalytics.jsx';
 import '../../../styles/analytics.css';
 export default function AnalyticsDashboard({ school, learners, streamAvg }) {
   const schoolData = school || {
-    name: 'Embu County Senior School',
-    code: 'ECS',
+    name: '',
+    code: '',
   };
 
   // Sample data - replaced by API in real app
   const sampleLearner = (learners && learners[0]) || {
-    name: 'Amina Wanjiru',
-    admNo: 'ECS/2026/001',
+    name: '',
+    admNo: '',
     competencies: [
       { name: 'Communication', al: 7 },
       { name: 'Critical Thinking', al: 8 },
@@ -182,7 +182,7 @@ export default function AnalyticsDashboard({ school, learners, streamAvg }) {
         <Link to="/analytics/report-card/ECS%2F2026%2F001" className="quick-card">
           <FaFileAlt />
           <b>Sample Report Card</b>
-          <span>Amina — ECS/2026/001</span>
+          <span></span>
         </Link>
       </div>
 

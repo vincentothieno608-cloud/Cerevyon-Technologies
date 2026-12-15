@@ -1,15 +1,14 @@
 // Signup.jsx — Light-green responsive registration page
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FiUser, FiMail, FiLock, FiEye, FiEyeOff, FiUserPlus } from "react-icons/fi";
+import { FiUser, FiMail, FiPhone, FiLock, FiEye, FiEyeOff, FiUserPlus } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { sanitizeEmailInput } from "../utils/sanitizeEmailInput";
 import "./Auth.css";
 
 const ROLES = [
-  { value: "student", label: "Student" },
   { value: "teacher", label: "Teacher" },
-  { value: "parent", label: "Parent" },
+  { value: "parent", label: "Parent / Student account" },
 ];
 
 export default function Signup() {
@@ -17,7 +16,8 @@ export default function Signup() {
   const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("student");
+  const [phone, setPhone] = useState("");
+  const [role, setRole] = useState("parent");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -43,6 +43,10 @@ export default function Signup() {
       setError("Please enter a valid email address.");
       return;
     }
+    if (phone.replace(/\D/g, "").length < 9) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
     if (password.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
@@ -58,11 +62,11 @@ export default function Signup() {
 
     setLoading(true);
     try {
-      const result = await signup({ fullName: normalizedName, email: normalizedEmail, password, role });
+      const result = await signup({ fullName: normalizedName, email: normalizedEmail, phone: phone.trim(), password, role });
       if (result.needsEmailConfirmation) {
-        setSuccess("Account created. Check your email to confirm your address before signing in.");
+        setSuccess("Account created. Confirm your email, then sign in to connect with your school.");
       } else {
-        navigate("/dashboard", { replace: true });
+        navigate("/registration", { replace: true });
       }
     } catch (signupError) {
       setError(signupError instanceof Error ? signupError.message : "Account creation failed. Please try again.");
@@ -110,6 +114,23 @@ export default function Signup() {
               value={email}
               onChange={(event) => setEmail(sanitizeEmailInput(event.target.value))}
               autoComplete="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div className="auth-field">
+          <label htmlFor="phone">Phone number</label>
+          <div className="with-icon">
+            <FiPhone className="field-icon" />
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              placeholder="Your mobile number"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              autoComplete="tel"
               required
             />
           </div>

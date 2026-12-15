@@ -5,11 +5,11 @@
 // Timetable + Learning Path use Grade + Pathway + Subjects + Topics ONLY.
 
 export const MOCK_SCHOOL = {
-  name: 'Embu County Senior School',
-  code: 'ECS',
-  county: 'Embu',
-  motto: 'Knowledge is Power',
-  term: 'Term 2 2026',
+  name: '',
+  code: '',
+  county: '',
+  motto: '',
+  term: '',
 };
 
 export const MOCK_PROFILE = {

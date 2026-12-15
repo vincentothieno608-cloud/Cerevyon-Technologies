@@ -4,28 +4,25 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiSearch, FiLogOut, FiArrowRight, FiCheck, FiKey } from "react-icons/fi";
 import {
-  FaUsers, FaBrain, FaCalendarCheck, FaWallet,
-  FaClipboardList, FaBookOpen, FaBus, FaComments,
-  FaChartLine, FaShieldAlt, FaBell, FaGraduationCap,
+  FaUsers,
+  FaCalendarCheck,
+  FaWallet,
+  FaBell,
+  FaGraduationCap,
 } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
 import * as authService from "../services/authService";
+import ParentDashboard from "./ParentDashboard";
+import { TeacherAdministratorInvitations } from "./administration/settings/AdministratorSuccession";
 import "./Dashboard.css";
 
 const ALL_FEATURES = [
-  { icon: <FaUsers />, title: "Student Management", desc: "Admissions, profiles, and records in one place.", tag: "Core", status: "Live", color: "#16a34a", path: "/administration" },
-  { icon: <FaBrain />, title: "Artificial Intelligence", desc: "AI insights, auto-grading and smart predictions.", tag: "AI", status: "Live", color: "#7c3aed", path: "/academics/ai-learning" },
-  { icon: <FaCalendarCheck />, title: "Attendance & Timetable", desc: "Smart scheduling and QR attendance in seconds.", tag: "Core", status: "Live", color: "#2563eb" },
-  { icon: <FaWallet />, title: "Fees & Finance", desc: "Fee tracking, invoices and payments made easy.", tag: "Core", status: "Live", color: "#d97706" },
-  { icon: <FaClipboardList />, title: "Exams & Results", desc: "Create exams, grade, and publish results instantly.", tag: "Academics", status: "Live", color: "#dc2626" },
-  { icon: <FaBookOpen />, title: "Library", desc: "Borrow, return and track books for every student.", tag: "Academics", status: "Live", color: "#0891b2" },
-  { icon: <FaBus />, title: "Transport", desc: "Bus routes, drivers and live student pickup tracking.", tag: "School", status: "Coming soon", color: "#9333ea" },
-  { icon: <FaComments />, title: "Parent Communication", desc: "Messages, announcements and alerts to parents.", tag: "School", status: "Live", color: "#059669" },
-  { icon: <FaChartLine />, title: "Reports & Analytics", desc: "Attendance, performance and finance reports.", tag: "AI", status: "Live", color: "#4f46e5", path: "/academics/analytics" },
-  { icon: <FaShieldAlt />, title: "Security & Roles", desc: "Student, Teacher, Parent and Admin roles with permissions.", tag: "Core", status: "Live", color: "#0f766e" },
+  { icon: <FaGraduationCap />, title: "Academics", desc: "Open Analytics, AI Learning, and Timetable tools.", tag: "Academics", status: "Live", color: "#2563eb", path: "/academics" },
+  { icon: <FaUsers />, title: "Administration", desc: "Manage students, staff, classes and school operations.", tag: "Administration", status: "Live", color: "#16a34a", path: "/administration" },
+  { icon: <FaWallet />, title: "Finance", desc: "Fees, invoices and payment tracking.", tag: "Finance", status: "Coming soon", color: "#d97706" },
 ];
 
-const FILTERS = ["All", "Core", "AI", "Academics", "School"];
+const FILTERS = ["All", "Academics", "Administration", "Finance"];
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -36,14 +33,22 @@ export default function Dashboard() {
   const [passkeyError, setPasskeyError] = useState("");
   const [passkeySuccess, setPasskeySuccess] = useState("");
 
-  const role = user?.role || "student";
+  const role = user?.role || "";
   const name = user?.name || user?.email?.split("@")[0] || "User";
 
-  const filtered = ALL_FEATURES.filter((f) => {
+  const availableFeatures = ["school_admin", "admin", "Major Admin", "principal", "deputy"].includes(role)
+    ? ALL_FEATURES
+    : role === "teacher"
+      ? ALL_FEATURES.filter((feature) => feature.tag === "Academics")
+      : [];
+
+  const filtered = availableFeatures.filter((f) => {
     const matchesFilter = filter === "All" || f.tag === filter;
     const matchesSearch = (f.title + f.desc).toLowerCase().includes(search.toLowerCase());
     return matchesFilter && matchesSearch;
   });
+  const liveFeatureCount = availableFeatures.filter((feature) => feature.status === "Live").length;
+  const comingSoonFeatureCount = availableFeatures.length - liveFeatureCount;
 
   async function handleLogout() {
     await logout();
@@ -63,6 +68,8 @@ export default function Dashboard() {
       setPasskeyLoading(false);
     }
   }
+
+  if (role === "parent" || role === "student") return <ParentDashboard />;
 
   return (
     <div className="dash">
@@ -93,11 +100,26 @@ export default function Dashboard() {
             <p>Here are all the features your CEREVYON platform has. Explore them below.</p>
           </div>
           <div className="dash-welcome-stats">
-            <div><b>{ALL_FEATURES.length}</b><span>Features</span></div>
-            <div><b>9</b><span>Live now</span></div>
-            <div><b>1</b><span>Coming soon</span></div>
+            <div><b>{availableFeatures.length}</b><span>Features</span></div>
+            <div><b>{liveFeatureCount}</b><span>Live now</span></div>
+            <div><b>{comingSoonFeatureCount}</b><span>Coming soon</span></div>
           </div>
         </section>
+
+        {role === "teacher" && <TeacherAdministratorInvitations />}
+
+        {["school_admin", "admin", "Major Admin", "principal", "deputy"].includes(role) && (
+          <section className="dash-security" aria-label="School verification">
+            <div className="dash-security-icon"><FaUsers /></div>
+            <div className="dash-security-copy">
+              <h2>Review school requests</h2>
+              <p>Verify teacher membership and parent-student relationships before granting access.</p>
+            </div>
+            <button className="dash-security-button" onClick={() => navigate("/school-admin/requests")}>
+              Review requests
+            </button>
+          </section>
+        )}
 
         <section className="dash-security" aria-labelledby="passkey-title">
           <div className="dash-security-icon"><FiKey /></div>
@@ -144,7 +166,9 @@ export default function Dashboard() {
                 <span className="dash-tag">{f.tag}</span>
                 <h3>{f.title}</h3>
                 <p>{f.desc}</p>
-                <button className="dash-open" onClick={() => f.path && navigate(f.path)}>Open <FiArrowRight /></button>
+                <button className="dash-open" onClick={() => f.path && navigate(f.path)} disabled={!f.path}>
+                  {f.path ? <>Open <FiArrowRight /></> : "Coming soon"}
+                </button>
               </article>
             ))}
           </div>

@@ -5,13 +5,13 @@
 const express = require('express');
 const router = express.Router();
 
-const authMiddleware = require('../middleware/authMiddleware');
-const requireUser = require('../middleware/require-user');
+const schoolAuth = require('../middleware/auth');
+const requireRole = require('../middleware/requireRole');
 const { validateMarkingScheme, validateTutor, validateTimetable } = require('../middleware/validateAILearning');
 const aiLearningController = require('../controllers/aiLearning.controller');
 
-router.use(authMiddleware);
-router.use(requireUser);
+router.use(schoolAuth);
+router.use(requireRole(['school_admin', 'teacher', 'parent']));
 
 // POST /api/ai/marking-scheme
 router.post('/marking-scheme', validateMarkingScheme, aiLearningController.markingScheme);

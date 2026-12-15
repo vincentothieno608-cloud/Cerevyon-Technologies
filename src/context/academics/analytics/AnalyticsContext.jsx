@@ -22,7 +22,7 @@ const DEFAULT_FILTERS = {
   pathwayFilter: 'All',
   academicYear: '2025 - 2026',
   // Result Entry filters (File 9) reuse the same object so pages stay in sync
-  school: 'Greenwood High School', // display only - real school id lives in SchoolContext
+  school: '', // display only - real school id lives in SchoolContext
 };
 
 const loadStored = (key, fallback) => {

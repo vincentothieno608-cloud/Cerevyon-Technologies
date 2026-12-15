@@ -2,7 +2,6 @@
 // CEREVYON TECHNOLOGIES - Supabase Client
 // FILE 13 - Connection ONLY. No queries here - see resultsService.js (File 14)
 // Database: Supabase ONLY - no MongoDB
-
 import { createClient } from '@supabase/supabase-js';
 import { authStorage } from './authStorage.js';
 export { setRememberSession, clearRememberSession } from './authStorage.js';

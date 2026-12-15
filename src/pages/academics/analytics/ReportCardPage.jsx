@@ -43,48 +43,7 @@ const report = await getLearnerReport(learnerAdm, {
 // report.totals / report.positions / report.streamAvg / report.gapItems
 //   -> Polygon + Gap + Positions below card
 // Demo - replace with File 26 reportCardService.getLearnerReport(admNo)
-const DEMO_LEARNERS = {
-  ADM001: {
-    admNo: 'ADM001', name: 'Achieng Mary', pathway: 'STEM', stream: '10A', grade: '10',
-    schoolAdmNo: 'ECS/2026/001',
-    results: [
-      { subject: 'English', marks: 78, grade: 'EE2', points: 7, al: 2 },
-      { subject: 'Kiswahili / KSL', marks: 82, grade: 'EE2', points: 7, al: 2 },
-      { subject: 'Mathematics - Core Mathematics', marks: 85, grade: 'EE2', points: 7, al: 2 },
-      { subject: 'Community Service Learning (CSL)', marks: 80, grade: 'EE2', points: 7, al: 2 },
-      { subject: 'Biology', marks: 79, grade: 'EE2', points: 7, al: 2 },
-      { subject: 'Chemistry', marks: 76, grade: 'EE2', points: 7, al: 2 },
-      { subject: 'Physics', marks: 77, grade: 'EE2', points: 7, al: 2 },
-    ],
-    nonExamined: [
-      { subject: 'Physical Education (PE)', rubric: 'Exceeding Expectations', code: 'EE' },
-      { subject: 'ICT Skills', rubric: 'Meeting Expectations', code: 'ME' },
-      { subject: 'Pastoral / Religious Instruction', rubric: 'Exceeding Expectations', code: 'EE' },
-    ],
-    streamAvg: { english: 72, kiswahili: 75, mathematics: 70, csl: 74, e1: 71, e2: 69, e3: 70 },
-    overallPosition: 1, streamPosition: 1, pathwayPosition: 1, totalLearners: 8,
-  },
-  ADM003: {
-    admNo: 'ADM003', name: 'Faith Njeri', pathway: 'Social Sciences', stream: '10A', grade: '10',
-    schoolAdmNo: 'ECS/2026/003',
-    results: [
-      { subject: 'English', marks: 74, grade: 'ME1', points: 6, al: 3 },
-      { subject: 'Kiswahili / KSL', marks: 78, grade: 'EE2', points: 7, al: 2 },
-      { subject: 'Mathematics - Essential Mathematics', marks: 71, grade: 'ME1', points: 6, al: 3 },
-      { subject: 'Community Service Learning (CSL)', marks: 76, grade: 'EE2', points: 7, al: 2 },
-      { subject: 'History', marks: 74, grade: 'ME1', points: 6, al: 3 },
-      { subject: 'Business Studies', marks: 78, grade: 'EE2', points: 7, al: 2 },
-      { subject: 'Literature', marks: 81, grade: 'EE2', points: 7, al: 2 },
-    ],
-    nonExamined: [
-      { subject: 'Physical Education (PE)', rubric: 'Meeting Expectations', code: 'ME' },
-      { subject: 'ICT Skills', rubric: 'Exceeding Expectations', code: 'EE' },
-      { subject: 'Pastoral / Religious Instruction', rubric: 'Meeting Expectations', code: 'ME' },
-    ],
-    streamAvg: { english: 72, kiswahili: 75, mathematics: 70, csl: 74, e1: 71, e2: 69, e3: 70 },
-    overallPosition: 5, streamPosition: 5, pathwayPosition: 2, totalLearners: 8,
-  },
-};
+const DEMO_LEARNERS = {};
 
 export default function ReportCardPage() {
   const { admNo } = useParams();
@@ -92,7 +51,7 @@ export default function ReportCardPage() {
   const { currentSchool } = useSchool();
   const { filters, setFilters, selectedLearner } = useAnalytics();
 
-  const [learnerAdm, setLearnerAdm] = useState(admNo || selectedLearner?.admNo || 'ADM001');
+  const [learnerAdm, setLearnerAdm] = useState(admNo || selectedLearner?.admNo || '');
   const [polygonMode, setPolygonMode] = useState('subjects'); // 'subjects' | 'competencies'
   const [loading, setLoading] = useState(false);
 
@@ -104,7 +63,7 @@ export default function ReportCardPage() {
   // When wired: replace DEMO lookup with:
   // const data = await getLearnerReport(learnerAdm) // File 26
   const learner = useMemo(() => {
-    return DEMO_LEARNERS[learnerAdm] || DEMO_LEARNERS.ADM001;
+    return DEMO_LEARNERS[learnerAdm] || null;
   }, [learnerAdm]);
 
   const totals = useMemo(() => {
@@ -161,14 +120,12 @@ export default function ReportCardPage() {
           <span className="header-icon"><FaFileAlt /></span>
           <div>
             <h1>Report Card</h1>
-            <p>{currentSchool?.name || 'Greenwood High School'} • {filters.term} • {learner.name} ({learner.admNo})</p>
+            <p>{currentSchool?.name || ''} • {filters.term} • {learner?.name || ''} ({learner?.admNo || ''})</p>
           </div>
         </div>
         <div className="header-right">
           <label><FaUser /> Learner
             <select value={learnerAdm} onChange={handleLearnerChange}>
-              <option value="ADM001">Achieng Mary (ADM001)</option>
-              <option value="ADM003">Faith Njeri (ADM003)</option>
             </select>
           </label>
           <label><FaCalendarAlt /> Term

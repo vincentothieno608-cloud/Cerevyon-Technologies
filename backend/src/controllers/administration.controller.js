@@ -1,34 +1,43 @@
-import * as adminService from '../services/administration.service.js'
+const adminService = require('../services/administration.service')
 
 const getCtx = (req) => ({
-  schoolId: req.user.school_id || req.user.schoolId,
+  schoolId: req.school_id,
   userId: req.user.id,
+  supabase: req.supabase,
 })
 
-export async function dashboard(req, res, next) {
+async function dashboard(req, res, next) {
   try { res.json({ success: true, data: await adminService.dashboard(getCtx(req)) }) } catch (e) { next(e) }
 }
-export async function registerStudent(req, res, next) {
-  try { res.json({ success: true, data: await adminService.registerStudent({ ...getCtx(req), ...req.body }) }) } catch (e) { next(e) }
+async function registerStudent(req, res, next) {
+  try { res.json({ success: true, data: await adminService.registerStudent({ ...req.body, ...getCtx(req) }) }) } catch (e) { next(e) }
 }
-export async function registerStaff(req, res, next) {
-  try { res.json({ success: true, data: await adminService.registerStaff({ ...getCtx(req), ...req.body }) }) } catch (e) { next(e) }
+async function registerStaff(req, res, next) {
+  try { res.json({ success: true, data: await adminService.registerStaff({ ...req.body, ...getCtx(req) }) }) } catch (e) { next(e) }
 }
-export async function moveLearners(req, res, next) {
-  try { res.json({ success: true, data: await adminService.moveLearners({ ...getCtx(req), ...req.body }) }) } catch (e) { next(e) }
+async function moveLearners(req, res, next) {
+  try { res.json({ success: true, data: await adminService.moveLearners({ ...req.body, ...getCtx(req) }) }) } catch (e) { next(e) }
 }
-export async function setClassStreams(req, res, next) {
-  try { res.json({ success: true, data: await adminService.setClassStreams({ ...getCtx(req), ...req.body }) }) } catch (e) { next(e) }
+async function setClassStreams(req, res, next) {
+  try { res.json({ success: true, data: await adminService.setClassStreams({ ...req.body, ...getCtx(req) }) }) } catch (e) { next(e) }
 }
-export async function changeRole(req, res, next) {
-  try { res.json({ success: true, data: await adminService.changeRole({ ...getCtx(req), ...req.body }) }) } catch (e) { next(e) }
-}
-export async function getSchool(req, res, next) {
+async function getSchool(req, res, next) {
   try { res.json({ success: true, data: await adminService.getSchool(getCtx(req)) }) } catch (e) { next(e) }
 }
-export async function updateSchool(req, res, next) {
-  try { res.json({ success: true, data: await adminService.updateSchool({ ...getCtx(req), ...req.body }) }) } catch (e) { next(e) }
+async function updateSchool(req, res, next) {
+  try { res.json({ success: true, data: await adminService.updateSchool({ ...req.body, ...getCtx(req) }) }) } catch (e) { next(e) }
 }
-export async function updateSettings(req, res, next) {
-  try { res.json({ success: true, data: await adminService.updateSettings({ ...getCtx(req), ...req.body }) }) } catch (e) { next(e) }
+async function updateSettings(req, res, next) {
+  try { res.json({ success: true, data: await adminService.updateSettings({ ...req.body, ...getCtx(req) }) }) } catch (e) { next(e) }
+}
+
+module.exports = {
+  dashboard,
+  registerStudent,
+  registerStaff,
+  moveLearners,
+  setClassStreams,
+  getSchool,
+  updateSchool,
+  updateSettings,
 }
