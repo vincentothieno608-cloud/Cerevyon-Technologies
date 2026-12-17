@@ -1,4 +1,3 @@
-// src/data/aiLearningMockData.js
 // CEREVYON - AI Learning Mock Data
 // NO Analytics student data here.
 // NO names, NO Adm Nos, NO marks, NO totals, NO Gap, NO rankings.
@@ -10,7 +9,7 @@ export const MOCK_SCHOOL = {
   county: '',
   motto: '',
   term: '',
-};
+}
 
 export const MOCK_PROFILE = {
   grade: '10',
@@ -20,7 +19,7 @@ export const MOCK_PROFILE = {
   xp: 1240,
   level: 5,
   nextGoal: 'Master Chemistry - Mole Concept',
-};
+}
 
 export const MOCK_PATH = [
   {
@@ -50,7 +49,7 @@ export const MOCK_PATH = [
     progress: 85,
     action: 'Review',
   },
-];
+]
 
 export const MOCK_MARKING_SCHEME = {
   question: 'Calculate the number of moles in 8g of NaOH. (Na=23, O=16, H=1)',
@@ -89,7 +88,7 @@ export const MOCK_MARKING_SCHEME = {
   ],
 
   practiceQuestion: 'Calculate moles in 10g of CaCO3. (Ca=40, C=12, O=16)',
-};
+}
 
 export const MOCK_QUIZ = [
   {
@@ -106,7 +105,7 @@ export const MOCK_QUIZ = [
     options: ['mass x speed', 'mass x acceleration', 'mass / time', 'energy x time'],
     answer: 1,
   },
-];
+]
 
 // Weekly Timetable - Subjects + Topics ONLY, no learner data
 export const TIMETABLE_TOPICS = {
@@ -137,7 +136,7 @@ export const TIMETABLE_TOPICS = {
     { subject: 'Kiswahili', topic: 'Insha', type: 'Study' },
     { subject: 'CSL', topic: 'Community Project', type: 'Study' },
   ],
-};
+}
 
 export const TIMETABLE_SLOTS = [
   '08:00 - 09:00',
@@ -146,9 +145,9 @@ export const TIMETABLE_SLOTS = [
   '11:30 - 12:30',
   '14:00 - 15:00',
   '15:00 - 16:00',
-];
+]
 
-export const TIMETABLE_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const TIMETABLE_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export const MOCK_PLAN = [
   { day: 'Mon', topic: 'Chemistry - Mole Concept', mins: 30, done: true },
@@ -158,4 +157,4 @@ export const MOCK_PLAN = [
   { day: 'Fri', topic: 'Maths - Algebra', mins: 30, done: false },
   { day: 'Sat', topic: 'Review + Quiz', mins: 30, done: false },
   { day: 'Sun', topic: 'Rest / Light Review', mins: 15, done: false },
-];
+]

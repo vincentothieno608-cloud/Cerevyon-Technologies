@@ -3,7 +3,7 @@
 // Analytics ONLY. Supabase ONLY. No 【entity-MongoDB¦canonical_name=MongoDB】.
 // Table: custom_rubrics - CUSTOM ONLY. Default CBE is in utils/cbe.js, never here.
 // Uses your tree: database/supabase.js
-const { supabase } = require('../../database/supabase');
+const { supabase } = require('../../database/supabase')
 
 // DB row -> frontend shape
 const toFrontend = (r) => ({
@@ -16,7 +16,7 @@ const toFrontend = (r) => ({
   comment: r.comment || '',
   isActive: !!r.is_active,
   isCustom: true,
-});
+})
 
 /**
  * findBySchool(schoolId)
@@ -27,10 +27,10 @@ exports.findBySchool = async (schoolId) => {
     .from('custom_rubrics')
     .select('*')
     .eq('school_id', schoolId)
-    .order('max_marks', { ascending: false });
-  if (error) throw error;
-  return (data || []).map(toFrontend);
-};
+    .order('max_marks', { ascending: false })
+  if (error) throw error
+  return (data || []).map(toFrontend)
+}
 
 /**
  * upsert({ schoolId, id?, code, label, min, max, points, comment, isActive })
@@ -49,9 +49,9 @@ exports.upsert = async ({ schoolId, id, code, label, min, max, points, comment, 
     comment: comment?.trim() || '',
     is_active: !!isActive,
     updated_at: new Date().toISOString(),
-  };
+  }
 
-  let query;
+  let query
   if (id) {
     query = supabase
       .from('custom_rubrics')
@@ -59,19 +59,19 @@ exports.upsert = async ({ schoolId, id, code, label, min, max, points, comment, 
       .eq('id', id)
       .eq('school_id', schoolId)
       .select()
-      .single();
+      .single()
   } else {
     query = supabase
       .from('custom_rubrics')
       .upsert(payload, { onConflict: 'school_id,code' })
       .select()
-      .single();
+      .single()
   }
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return toFrontend(data);
-};
+  const { data, error } = await query
+  if (error) throw error
+  return toFrontend(data)
+}
 
 /**
  * deleteOne({ schoolId, id })
@@ -82,23 +82,20 @@ exports.deleteOne = async ({ schoolId, id }) => {
     .from('custom_rubrics')
     .delete()
     .eq('school_id', schoolId)
-    .eq('id', id);
-  if (error) throw error;
-  return true;
-};
+    .eq('id', id)
+  if (error) throw error
+  return true
+}
 
 /**
  * deleteAllForSchool(schoolId)
  * Deletes ALL custom rubrics for this school. Back to pure Default CBE.
  */
 exports.deleteAllForSchool = async (schoolId) => {
-  const { error } = await supabase
-    .from('custom_rubrics')
-    .delete()
-    .eq('school_id', schoolId);
-  if (error) throw error;
-  return true;
-};
+  const { error } = await supabase.from('custom_rubrics').delete().eq('school_id', schoolId)
+  if (error) throw error
+  return true
+}
 
 /**
  * setActive({ schoolId, id })
@@ -109,16 +106,16 @@ exports.setActive = async ({ schoolId, id }) => {
   const { error: offError } = await supabase
     .from('custom_rubrics')
     .update({ is_active: false })
-    .eq('school_id', schoolId);
-  if (offError) throw offError;
+    .eq('school_id', schoolId)
+  if (offError) throw offError
 
   if (id) {
     const { error } = await supabase
       .from('custom_rubrics')
       .update({ is_active: true })
       .eq('school_id', schoolId)
-      .eq('id', id);
-    if (error) throw error;
+      .eq('id', id)
+    if (error) throw error
   }
-  return true;
-};
+  return true
+}

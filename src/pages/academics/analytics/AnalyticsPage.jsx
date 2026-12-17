@@ -1,17 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react'
 import {
-  FaChartLine, FaCog, FaFileAlt, FaFilter, FaPen, FaPrint, FaTrophy, FaUsers,
-} from 'react-icons/fa';
-import AnalyticsPolygon from '../../../components/academics/analytics/AnalyticsPolygon';
-import GapAnalysisBox from '../../../components/academics/analytics/GapAnalysisBox';
-import RankingTable from '../../../components/academics/analytics/RankingTable';
-import ReportCard from '../../../components/academics/analytics/ReportCard';
-import ResultEntryForm from '../../../components/academics/analytics/ResultEntryForm';
-import { useAnalytics } from '../../../context/academics/analytics/AnalyticsContext';
-import { useSchool } from '../../../context/academics/analytics/SchoolContext';
-import RubricSettingsPage from './RubricSettingsPage';
-import '../../../styles/analytics.css';
-import '../../../styles/report-card.css';
+  FaChartLine,
+  FaCog,
+  FaFileAlt,
+  FaFilter,
+  FaPen,
+  FaPrint,
+  FaTrophy,
+  FaUsers,
+} from 'react-icons/fa'
+import AnalyticsPolygon from '../../../components/academics/analytics/AnalyticsPolygon'
+import GapAnalysisBox from '../../../components/academics/analytics/GapAnalysisBox'
+import RankingTable from '../../../components/academics/analytics/RankingTable'
+import ReportCard from '../../../components/academics/analytics/ReportCard'
+import ResultEntryForm from '../../../components/academics/analytics/ResultEntryForm'
+import { useAnalytics } from '../../../context/academics/analytics/AnalyticsContext'
+import { useSchool } from '../../../context/academics/analytics/SchoolContext'
+import RubricSettingsPage from './RubricSettingsPage'
+import '../../../styles/analytics.css'
+import '../../../styles/report-card.css'
+import { printPage } from '../../../utils/print'
 
 const SECTIONS = [
   { id: 'dashboard', label: 'Dashboard', icon: FaChartLine },
@@ -19,13 +27,13 @@ const SECTIONS = [
   { id: 'rankings', label: 'Rankings', icon: FaTrophy },
   { id: 'report', label: 'Report Card', icon: FaFileAlt },
   { id: 'rubrics', label: 'Rubric Settings', icon: FaCog },
-];
+]
 
 const PATHWAY_ELECTIVES = {
   STEM: ['Biology', 'Chemistry', 'Physics'],
   'Social Sciences': ['History', 'Business Studies', 'Literature'],
   'Arts & Sports Science': ['Music & Dance', 'Fine Art', 'Sports & Recreation'],
-};
+}
 
 const RUBRIC_BANDS = [
   { min: 90, code: 'EE1', points: 8, al: 1 },
@@ -36,24 +44,26 @@ const RUBRIC_BANDS = [
   { min: 21, code: 'AE2', points: 3, al: 6 },
   { min: 11, code: 'BE1', points: 2, al: 7 },
   { min: 0, code: 'BE2', points: 1, al: 8 },
-];
+]
 
 function getRubric(mark) {
-  return RUBRIC_BANDS.find((band) => mark >= band.min) || RUBRIC_BANDS[RUBRIC_BANDS.length - 1];
+  return RUBRIC_BANDS.find((band) => mark >= band.min) || RUBRIC_BANDS[RUBRIC_BANDS.length - 1]
 }
 
 function createReportLearner(learner, position, filters) {
-  const keys = ['english', 'kiswahili', 'mathematics', 'csl', 'e1', 'e2', 'e3'];
+  const keys = ['english', 'kiswahili', 'mathematics', 'csl', 'e1', 'e2', 'e3']
   const labels = [
     'English',
     'Kiswahili / KSL',
-    learner.pathway === 'STEM' ? 'Mathematics - Core Mathematics' : 'Mathematics - Essential Mathematics',
+    learner.pathway === 'STEM'
+      ? 'Mathematics - Core Mathematics'
+      : 'Mathematics - Essential Mathematics',
     'Community Service Learning (CSL)',
     ...(PATHWAY_ELECTIVES[learner.pathway] || PATHWAY_ELECTIVES.STEM),
-  ];
+  ]
   const subjects = keys.map((key, index) => {
-    const pct = Number(learner.scores[key]) || 0;
-    const rubric = getRubric(pct);
+    const pct = Number(learner.scores[key]) || 0
+    const rubric = getRubric(pct)
     return {
       no: index + 1,
       name: labels[index],
@@ -64,10 +74,10 @@ function createReportLearner(learner, position, filters) {
       points: pct,
       comment: 'Performance recorded for this learning area.',
       next: 'Review learning progress with the class teacher.',
-    };
-  });
-  const totalPoints = subjects.reduce((total, subject) => total + getRubric(subject.pct).points, 0);
-  const totalAL = subjects.reduce((total, subject) => total + subject.al, 0);
+    }
+  })
+  const totalPoints = subjects.reduce((total, subject) => total + getRubric(subject.pct).points, 0)
+  const totalAL = subjects.reduce((total, subject) => total + subject.al, 0)
 
   return {
     ...learner,
@@ -90,39 +100,42 @@ function createReportLearner(learner, position, filters) {
     streamTotal: 8,
     pathwayPosition: position,
     pathwayTotal: 8,
-  };
+  }
 }
 
 export default function AnalyticsPage() {
-  const { currentSchool, schoolError } = useSchool();
-  const { filters, setFilters, selectedLearner, setSelectedLearner } = useAnalytics();
-  const [activeSection, setActiveSection] = useState('dashboard');
-  const [search, setSearch] = useState('');
-  const [polygonMode, setPolygonMode] = useState('subjects');
+  const { currentSchool, schoolError } = useSchool()
+  const { filters, setFilters, selectedLearner, setSelectedLearner } = useAnalytics()
+  const [activeSection, setActiveSection] = useState('dashboard')
+  const [search, setSearch] = useState('')
+  const [polygonMode, setPolygonMode] = useState('subjects')
 
-  const learners = useMemo(() => [], []);
+  const learners = useMemo(() => [], [])
 
   const filtered = useMemo(() => {
-    const query = search.toLowerCase().trim();
+    const query = search.toLowerCase().trim()
     return learners.filter((learner) => {
-      const matchesSearch = !query ||
+      const matchesSearch =
+        !query ||
         learner.name.toLowerCase().includes(query) ||
-        learner.admNo.toLowerCase().includes(query);
-      const matchesPathway = filters.pathway === 'All' || learner.pathway === filters.pathway;
-      const matchesStream = filters.stream === 'All' || learner.stream === filters.stream;
-      return matchesSearch && matchesPathway && matchesStream;
-    });
-  }, [learners, search, filters.pathway, filters.stream]);
+        learner.admNo.toLowerCase().includes(query)
+      const matchesPathway = filters.pathway === 'All' || learner.pathway === filters.pathway
+      const matchesStream = filters.stream === 'All' || learner.stream === filters.stream
+      return matchesSearch && matchesPathway && matchesStream
+    })
+  }, [learners, search, filters.pathway, filters.stream])
 
   const rankedLearners = useMemo(() => {
-    const sorted = [...filtered].sort((a, b) => b.total - a.total);
+    const sorted = [...filtered].sort((a, b) => b.total - a.total)
     return sorted.map((learner, index) => {
-      const pathwayPosition = sorted
-        .filter((candidate) => candidate.pathway === learner.pathway)
-        .findIndex((candidate) => candidate.admNo === learner.admNo) + 1;
-      const streamPosition = sorted
-        .filter((candidate) => candidate.stream === learner.stream)
-        .findIndex((candidate) => candidate.admNo === learner.admNo) + 1;
+      const pathwayPosition =
+        sorted
+          .filter((candidate) => candidate.pathway === learner.pathway)
+          .findIndex((candidate) => candidate.admNo === learner.admNo) + 1
+      const streamPosition =
+        sorted
+          .filter((candidate) => candidate.stream === learner.stream)
+          .findIndex((candidate) => candidate.admNo === learner.admNo) + 1
       return {
         ...learner,
         position: index + 1,
@@ -132,34 +145,40 @@ export default function AnalyticsPage() {
         grade: filters.grade,
         totalPoints: learner.total,
         meanScore: learner.mean,
-      };
-    });
-  }, [filtered, filters.grade]);
+      }
+    })
+  }, [filtered, filters.grade])
 
   const selected = useMemo(
-    () => learners.find((learner) => learner.admNo === selectedLearner?.admNo) || rankedLearners[0] || learners[0],
+    () =>
+      learners.find((learner) => learner.admNo === selectedLearner?.admNo) ||
+      rankedLearners[0] ||
+      learners[0],
     [learners, rankedLearners, selectedLearner],
-  );
+  )
 
   const summary = useMemo(() => {
     const mean = filtered.length
       ? filtered.reduce((total, learner) => total + learner.mean, 0) / filtered.length
-      : 0;
+      : 0
     const meanAL = filtered.length
       ? filtered.reduce((total, learner) => total + learner.meanAL, 0) / filtered.length
-      : 0;
-    return { mean, meanAL, topLearner: rankedLearners[0] };
-  }, [filtered, rankedLearners]);
+      : 0
+    return { mean, meanAL, topLearner: rankedLearners[0] }
+  }, [filtered, rankedLearners])
 
   const streamAvg = useMemo(() => {
-    const keys = ['english', 'kiswahili', 'mathematics', 'csl', 'e1', 'e2', 'e3'];
-    return Object.fromEntries(keys.map((key) => [
-      key,
-      filtered.length
-        ? filtered.reduce((total, learner) => total + (learner.scores[key] || 0), 0) / filtered.length
-        : 0,
-    ]));
-  }, [filtered]);
+    const keys = ['english', 'kiswahili', 'mathematics', 'csl', 'e1', 'e2', 'e3']
+    return Object.fromEntries(
+      keys.map((key) => [
+        key,
+        filtered.length
+          ? filtered.reduce((total, learner) => total + (learner.scores[key] || 0), 0) /
+            filtered.length
+          : 0,
+      ]),
+    )
+  }, [filtered])
 
   const gapItems = useMemo(() => {
     const labels = {
@@ -170,48 +189,56 @@ export default function AnalyticsPage() {
       e1: 'Elective 1',
       e2: 'Elective 2',
       e3: 'Elective 3',
-    };
+    }
     return Object.entries(labels).map(([key, label]) => ({
       key,
       label,
       learnerScore: selected?.scores[key] || 0,
       streamScore: streamAvg[key] || 0,
-    }));
-  }, [selected, streamAvg]);
+    }))
+  }, [selected, streamAvg])
 
-  const reportPosition = rankedLearners.findIndex((learner) => learner.admNo === selected?.admNo) + 1;
-  const reportLearner = selected ? createReportLearner(selected, reportPosition || selected.position || 1, filters) : null;
+  const reportPosition =
+    rankedLearners.findIndex((learner) => learner.admNo === selected?.admNo) + 1
+  const reportLearner = selected
+    ? createReportLearner(selected, reportPosition || selected.position || 1, filters)
+    : null
   const reportSchool = {
     code: currentSchool?.code || 'ECS',
     name: currentSchool?.name || '',
     county: currentSchool?.county || 'Embu',
     subCounty: currentSchool?.sub_county || currentSchool?.subCounty || 'Manyatta',
     motto: currentSchool?.motto || 'Knowledge is Power',
-    schoolCode: currentSchool?.school_code || currentSchool?.schoolCode || currentSchool?.code || 'ECS',
-  };
+    schoolCode:
+      currentSchool?.school_code || currentSchool?.schoolCode || currentSchool?.code || 'ECS',
+  }
 
   const selectLearner = (learner) => {
-    setSelectedLearner(learner);
-    setActiveSection('report');
-  };
+    setSelectedLearner(learner)
+    setActiveSection('report')
+  }
 
   const handleTabKeyDown = (event, index) => {
-    let nextIndex = index;
-    if (event.key === 'ArrowRight') nextIndex = (index + 1) % SECTIONS.length;
-    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + SECTIONS.length) % SECTIONS.length;
-    else if (event.key === 'Home') nextIndex = 0;
-    else if (event.key === 'End') nextIndex = SECTIONS.length - 1;
-    else return;
+    let nextIndex = index
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % SECTIONS.length
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + SECTIONS.length) % SECTIONS.length
+    else if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = SECTIONS.length - 1
+    else return
 
-    event.preventDefault();
-    const nextSection = SECTIONS[nextIndex].id;
-    setActiveSection(nextSection);
-    document.getElementById(`analytics-tab-${nextSection}`)?.focus();
-  };
+    event.preventDefault()
+    const nextSection = SECTIONS[nextIndex].id
+    setActiveSection(nextSection)
+    document.getElementById(`analytics-tab-${nextSection}`)?.focus()
+  }
 
   return (
     <div className="page analytics-page analytics-workspace">
-      {schoolError && <p className="auth-error" role="alert">{schoolError}</p>}
+      {schoolError && (
+        <p className="auth-error" role="alert">
+          {schoolError}
+        </p>
+      )}
       <header className="analytics-school-header">
         <div className="analytics-school-brand">
           <span className="analytics-school-mark">{(currentSchool?.code || 'C').charAt(0)}</span>
@@ -219,14 +246,17 @@ export default function AnalyticsPage() {
             <p className="analytics-brand-name">CEREVYON TECHNOLOGIES</p>
             <p className="analytics-school-name">
               {currentSchool?.name || ''}
-              {' · Code '}{currentSchool?.code || 'ECS'}
+              {' · Code '}
+              {currentSchool?.code || 'ECS'}
             </p>
           </div>
         </div>
         <div className="analytics-school-meta">
           <span>{filters.term}</span>
           <span>Academic Year {filters.academicYear}</span>
-          <span>Grade {filters.grade} · Stream {filters.stream}</span>
+          <span>
+            Grade {filters.grade} · Stream {filters.stream}
+          </span>
         </div>
       </header>
 
@@ -264,17 +294,27 @@ export default function AnalyticsPage() {
             <p>Seven examined learning areas. Non-examined areas are excluded from totals.</p>
           </div>
           <div className="analytics-filters">
-            <span className="analytics-filter-title"><FaFilter /> Filters</span>
-            <label>Pathway
-              <select value={filters.pathway} onChange={(event) => setFilters({ pathway: event.target.value })}>
+            <span className="analytics-filter-title">
+              <FaFilter /> Filters
+            </span>
+            <label>
+              Pathway
+              <select
+                value={filters.pathway}
+                onChange={(event) => setFilters({ pathway: event.target.value })}
+              >
                 <option value="All">All</option>
                 <option value="STEM">STEM</option>
                 <option value="Social Sciences">Social Sciences</option>
                 <option value="Arts & Sports Science">Arts &amp; Sports</option>
               </select>
             </label>
-            <label>Stream
-              <select value={filters.stream} onChange={(event) => setFilters({ stream: event.target.value })}>
+            <label>
+              Stream
+              <select
+                value={filters.stream}
+                onChange={(event) => setFilters({ stream: event.target.value })}
+              >
                 <option value="All">All</option>
                 <option value="10A">10A</option>
                 <option value="10B">10B</option>
@@ -287,7 +327,9 @@ export default function AnalyticsPage() {
           <article className="analytics-overview-kpi">
             <span>Total Learners</span>
             <strong>{filtered.length}</strong>
-            <small>Grade {filters.grade} · Stream {filters.stream}</small>
+            <small>
+              Grade {filters.grade} · Stream {filters.stream}
+            </small>
           </article>
           <article className="analytics-overview-kpi">
             <span>School Mean</span>
@@ -302,7 +344,11 @@ export default function AnalyticsPage() {
           <article className="analytics-overview-kpi">
             <span>Top Learner</span>
             <strong className="analytics-top-learner">{summary.topLearner?.name || '—'}</strong>
-            <small>{summary.topLearner ? `Total ${summary.topLearner.total} · Mean ${summary.topLearner.mean}` : 'No learners match these filters'}</small>
+            <small>
+              {summary.topLearner
+                ? `Total ${summary.topLearner.total} · Mean ${summary.topLearner.mean}`
+                : 'No learners match these filters'}
+            </small>
           </article>
         </div>
 
@@ -313,21 +359,37 @@ export default function AnalyticsPage() {
                 <h2>Top learners</h2>
                 <p>Select a learner to open their report card.</p>
               </div>
-              <button type="button" className="analytics-inline-link" onClick={() => setActiveSection('rankings')}>
+              <button
+                type="button"
+                className="analytics-inline-link"
+                onClick={() => setActiveSection('rankings')}
+              >
                 View rankings <FaTrophy />
               </button>
             </div>
             <div className="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Adm</th><th>Name</th><th>Pathway</th><th>Total</th><th>Mean</th><th>Mean AL</th><th>Position</th></tr>
+                  <tr>
+                    <th>Adm</th>
+                    <th>Name</th>
+                    <th>Pathway</th>
+                    <th>Total</th>
+                    <th>Mean</th>
+                    <th>Mean AL</th>
+                    <th>Position</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {rankedLearners.slice(0, 5).map((learner) => (
                     <tr key={learner.admNo}>
                       <td>{learner.admNo}</td>
                       <td>
-                        <button className="analytics-learner-link" type="button" onClick={() => selectLearner(learner)}>
+                        <button
+                          className="analytics-learner-link"
+                          type="button"
+                          onClick={() => selectLearner(learner)}
+                        >
                           {learner.name}
                         </button>
                       </td>
@@ -335,11 +397,15 @@ export default function AnalyticsPage() {
                       <td>{learner.total}</td>
                       <td>{learner.mean.toFixed(1)}</td>
                       <td>{learner.meanAL.toFixed(2)}</td>
-                      <td><span className="analytics-position">{learner.position}</span></td>
+                      <td>
+                        <span className="analytics-position">{learner.position}</span>
+                      </td>
                     </tr>
                   ))}
                   {rankedLearners.length === 0 && (
-                    <tr><td colSpan="7">No learners match these filters.</td></tr>
+                    <tr>
+                      <td colSpan="7">No learners match these filters.</td>
+                    </tr>
                   )}
                 </tbody>
               </table>
@@ -358,12 +424,14 @@ export default function AnalyticsPage() {
                   aria-label="Polygon learner"
                   value={selected?.admNo || ''}
                   onChange={(event) => {
-                    const learner = learners.find((item) => item.admNo === event.target.value);
-                    if (learner) setSelectedLearner(learner);
+                    const learner = learners.find((item) => item.admNo === event.target.value)
+                    if (learner) setSelectedLearner(learner)
                   }}
                 >
                   {learners.map((learner) => (
-                    <option key={learner.admNo} value={learner.admNo}>{learner.name}</option>
+                    <option key={learner.admNo} value={learner.admNo}>
+                      {learner.name}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -389,9 +457,16 @@ export default function AnalyticsPage() {
                   </button>
                 </div>
                 {polygonMode === 'subjects' ? (
-                  <AnalyticsPolygon learner={selected} streamAvg={streamAvg} mode="subjects" compact />
+                  <AnalyticsPolygon
+                    learner={selected}
+                    streamAvg={streamAvg}
+                    mode="subjects"
+                    compact
+                  />
                 ) : (
-                  <p className="analytics-no-data">Competency results are not available for this learner yet.</p>
+                  <p className="analytics-no-data">
+                    Competency results are not available for this learner yet.
+                  </p>
                 )}
               </>
             )}
@@ -425,7 +500,8 @@ export default function AnalyticsPage() {
             <p>Search and compare learner performance by pathway and stream.</p>
           </div>
           <div className="analytics-filters">
-            <label>Search learners
+            <label>
+              Search learners
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -457,16 +533,22 @@ export default function AnalyticsPage() {
                 aria-label="Report card learner"
                 value={selected?.admNo || ''}
                 onChange={(event) => {
-                  const learner = learners.find((item) => item.admNo === event.target.value);
-                  if (learner) setSelectedLearner(learner);
+                  const learner = learners.find((item) => item.admNo === event.target.value)
+                  if (learner) setSelectedLearner(learner)
                 }}
               >
                 {learners.map((learner) => (
-                  <option key={learner.admNo} value={learner.admNo}>{learner.name} ({learner.admNo})</option>
+                  <option key={learner.admNo} value={learner.admNo}>
+                    {learner.name} ({learner.admNo})
+                  </option>
                 ))}
               </select>
             </label>
-            <button type="button" className="analytics-print-button" onClick={() => window.print()}>
+            <button
+              type="button"
+              className="analytics-print-button"
+              onClick={() => printPage({ size: 'A4 portrait', margin: '5mm' })}
+            >
               <FaPrint /> Print A4
             </button>
           </div>
@@ -484,7 +566,9 @@ export default function AnalyticsPage() {
         <RubricSettingsPage />
       </section>
 
-      <p className="analytics-footer"><FaUsers /> {currentSchool?.name || ''} · CBE Analytics</p>
+      <p className="analytics-footer">
+        <FaUsers /> {currentSchool?.name || ''} · CBE Analytics
+      </p>
     </div>
-  );
+  )
 }

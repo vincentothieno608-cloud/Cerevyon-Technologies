@@ -1,8 +1,8 @@
-import '../../../assets/academics/timetable/timetable.css';
-import TimetableHeader from './TimetableHeader';
-import TimetableSidebar from './TimetableSidebar';
-import TimetablePage from '../../../pages/academics/timetable/TimetablePage';
-import { TimetableProvider } from '../../../context/academics/timetable/TimetableContext';
+import '../../../assets/academics/timetable/timetable.css'
+import TimetableHeader from './TimetableHeader'
+import TimetableSidebar from './TimetableSidebar'
+import TimetablePage from '../../../pages/academics/timetable/TimetablePage'
+import { TimetableProvider } from '../../../context/academics/timetable/TimetableContext'
 
 export default function TimetableShell() {
   return (
@@ -21,5 +21,5 @@ export default function TimetableShell() {
         </div>
       </div>
     </TimetableProvider>
-  );
+  )
 }

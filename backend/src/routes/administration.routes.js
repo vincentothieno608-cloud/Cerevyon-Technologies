@@ -8,10 +8,24 @@ const router = Router()
 
 router.use(schoolAuth)
 router.get('/dashboard', requireRole(['Major Admin', 'Principal', 'Deputy']), c.dashboard)
-router.post('/students', requireRole(['Major Admin', 'Principal', 'Deputy']), validateStudent, c.registerStudent)
-router.post('/staff', requireRole(['Major Admin', 'Principal', 'Deputy']), validateStaff, c.registerStaff)
+router.post(
+  '/students',
+  requireRole(['Major Admin', 'Principal', 'Deputy']),
+  validateStudent,
+  c.registerStudent,
+)
+router.post(
+  '/staff',
+  requireRole(['Major Admin', 'Principal', 'Deputy']),
+  validateStaff,
+  c.registerStaff,
+)
 router.post('/move-learners', requireRole(['Major Admin', 'Principal', 'Deputy']), c.moveLearners)
-router.post('/class-streams', requireRole(['Major Admin', 'Principal', 'Deputy']), c.setClassStreams)
+router.post(
+  '/class-streams',
+  requireRole(['Major Admin', 'Principal', 'Deputy']),
+  c.setClassStreams,
+)
 router.get('/school', requireRole(['Major Admin', 'Principal', 'Deputy']), c.getSchool)
 router.put('/school', requireRole(['Major Admin']), c.updateSchool)
 router.put('/settings', requireRole(['Major Admin']), c.updateSettings)

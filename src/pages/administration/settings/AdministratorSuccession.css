@@ -1,7 +1,7 @@
 .succession-panel {
   margin: 24px 0;
   padding: 20px;
-  border: 1px solid #d5e4d8;
+  border: 1px solid var(--brand-border);
   border-radius: 12px;
   background: #fff;
 }
@@ -13,7 +13,7 @@
 
 .succession-panel > p,
 .succession-muted {
-  color: #53645a;
+  color: var(--brand-muted);
 }
 
 .succession-invite-form,
@@ -35,7 +35,7 @@
 .succession-panel select {
   min-height: 40px;
   padding: 8px 10px;
-  border: 1px solid #b8c9bc;
+  border: 1px solid var(--brand-border);
   border-radius: 6px;
 }
 
@@ -44,15 +44,15 @@
   padding: 8px 14px;
   border: 0;
   border-radius: 6px;
-  background: #167447;
+  background: var(--brand-700);
   color: #fff;
   cursor: pointer;
 }
 
 .succession-panel button.secondary {
-  border: 1px solid #b8c9bc;
+  border: 1px solid var(--brand-border);
   background: #fff;
-  color: #25352a;
+  color: var(--brand-ink);
 }
 
 .succession-panel button:disabled {
@@ -65,13 +65,13 @@
   gap: 8px;
   margin: 12px 0;
   padding: 14px;
-  border: 1px solid #d5e4d8;
+  border: 1px solid var(--brand-border);
   border-radius: 8px;
 }
 
 .succession-invitation small,
 .succession-list small {
-  color: #66756a;
+  color: var(--brand-muted);
 }
 
 .succession-list {
@@ -86,7 +86,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 0;
-  border-bottom: 1px solid #edf1ed;
+  border-bottom: 1px solid var(--brand-25);
 }
 
 .succession-password {
@@ -94,9 +94,9 @@
 }
 
 .succession-error {
-  color: #b42318 !important;
+  color: var(--danger-text) !important;
 }
 
 .succession-success {
-  color: #167447 !important;
+  color: var(--brand-700) !important;
 }

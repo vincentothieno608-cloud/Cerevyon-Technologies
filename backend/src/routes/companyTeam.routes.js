@@ -1,2 +1,16 @@
-const e=require('express');const r=e.Router();const auth=require('../middleware/authMiddleware');const user=require('../middleware/require-user');const role=require('../middleware/requireCompanyRole');const {validateInvite}=require('../middleware/validateCompany');const c=require('../controllers/companyTeam.controller');
-r.use(auth);r.use(user);r.get('/access',c.access);r.get('/staff',role(['Super Admin']),c.list);r.post('/invite',role(['Super Admin']),validateInvite,c.invite);r.post('/:id/resend',role(['Super Admin']),c.resend);r.post('/:id/revoke',role(['Super Admin']),c.revoke);r.get('/audit',role(['Super Admin']),c.audit);module.exports=r;
+const e = require('express')
+const r = e.Router()
+const auth = require('../middleware/authMiddleware')
+const user = require('../middleware/require-user')
+const role = require('../middleware/requireCompanyRole')
+const { validateInvite } = require('../middleware/validateCompany')
+const c = require('../controllers/companyTeam.controller')
+r.use(auth)
+r.use(user)
+r.get('/access', c.access)
+r.get('/staff', role(['Super Admin']), c.list)
+r.post('/invite', role(['Super Admin']), validateInvite, c.invite)
+r.post('/:id/resend', role(['Super Admin']), c.resend)
+r.post('/:id/revoke', role(['Super Admin']), c.revoke)
+r.get('/audit', role(['Super Admin']), c.audit)
+module.exports = r

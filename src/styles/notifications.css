@@ -1,0 +1,144 @@
+/* Toast notifications and confirm dialog — see context/ToastContext.jsx, context/ConfirmContext.jsx */
+
+.toast-stack {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 36px));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-primary-dark);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(5, 46, 22, 0.25);
+  animation: toast-in 180ms ease-out;
+}
+
+.toast--success .toast-icon {
+  color: var(--brand-400);
+}
+
+.toast--error {
+  background: var(--danger-text);
+}
+
+.toast--error .toast-icon {
+  color: var(--danger-bright);
+}
+
+.toast--info .toast-icon {
+  color: var(--info-bg);
+}
+
+.toast-message {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.toast-close {
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.toast-close:hover {
+  opacity: 1;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 46, 22, 0.45);
+}
+
+.confirm-dialog {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 16px;
+  background: #fff;
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(5, 46, 22, 0.3);
+}
+
+.confirm-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: var(--color-text);
+}
+
+.confirm-icon {
+  color: var(--danger-accent);
+}
+
+.confirm-message {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.confirm-cancel,
+.confirm-ok,
+.confirm-danger {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm-cancel {
+  background: var(--gray-200);
+  color: var(--gray-700);
+}
+
+.confirm-ok {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.confirm-danger {
+  background: var(--danger-accent);
+  color: #fff;
+}

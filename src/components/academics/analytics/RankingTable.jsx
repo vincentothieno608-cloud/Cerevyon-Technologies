@@ -1,8 +1,5 @@
-// src/components/academics/analytics/RankingTable.jsx
-// CEREVYON TECHNOLOGIES - Ranking Table
-// Icons: react-icons ONLY - no emojis
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   FaTrophy,
   FaSearch,
@@ -12,47 +9,56 @@ import {
   FaArrowUp,
   FaArrowDown,
   FaUsers,
-} from 'react-icons/fa';
+} from 'react-icons/fa'
 
 export default function RankingTable({ learners, title = 'Rankings', onLearnerClick }) {
-  const [search, setSearch] = useState('');
-  const [tab, setTab] = useState('all'); // all | pathway | stream
-  const [pathwayFilter, setPathwayFilter] = useState('All');
-  const [streamFilter, setStreamFilter] = useState('All');
-  const [gradeFilter, setGradeFilter] = useState('All');
+  const [search, setSearch] = useState('')
+  const [tab, setTab] = useState('all') // all | pathway | stream
+  const [pathwayFilter, setPathwayFilter] = useState('All')
+  const [streamFilter, setStreamFilter] = useState('All')
+  const [gradeFilter, setGradeFilter] = useState('All')
 
   // Fallback sample data - for preview when no props passed
-  const sample = [];
+  const sample = []
 
-  const rows = Array.isArray(learners) ? learners : sample;
-  const getPosition = (learner, type) => learner[type] ?? learner.position ?? 0;
+  const rows = Array.isArray(learners) ? learners : sample
+  const getPosition = (learner, type) => learner[type] ?? learner.position ?? 0
 
   // --- Filtering ---
   const filtered = rows.filter((l) => {
-    const q = search.toLowerCase();
-    const matchSearch =
-      l.name.toLowerCase().includes(q) || l.admNo.toLowerCase().includes(q);
-    const matchPathway = pathwayFilter === 'All' || l.pathway === pathwayFilter;
-    const matchStream = streamFilter === 'All' || l.stream === streamFilter;
-    const matchGrade = gradeFilter === 'All' || String(l.grade) === String(gradeFilter);
-    return matchSearch && matchPathway && matchStream && matchGrade;
-  });
+    const q = search.toLowerCase()
+    const matchSearch = l.name.toLowerCase().includes(q) || l.admNo.toLowerCase().includes(q)
+    const matchPathway = pathwayFilter === 'All' || l.pathway === pathwayFilter
+    const matchStream = streamFilter === 'All' || l.stream === streamFilter
+    const matchGrade = gradeFilter === 'All' || String(l.grade) === String(gradeFilter)
+    return matchSearch && matchPathway && matchStream && matchGrade
+  })
 
   // --- Sorting by tab ---
   const sorted = [...filtered].sort((a, b) => {
-    if (tab === 'pathway') return getPosition(a, 'pathwayPosition') - getPosition(b, 'pathwayPosition');
-    if (tab === 'stream') return getPosition(a, 'streamPosition') - getPosition(b, 'streamPosition');
-    return getPosition(a, 'overallPosition') - getPosition(b, 'overallPosition');
-  });
+    if (tab === 'pathway')
+      return getPosition(a, 'pathwayPosition') - getPosition(b, 'pathwayPosition')
+    if (tab === 'stream') return getPosition(a, 'streamPosition') - getPosition(b, 'streamPosition')
+    return getPosition(a, 'overallPosition') - getPosition(b, 'overallPosition')
+  })
 
   // Top 5 / Bottom 5 for highlight
-  const top5 = sorted.slice(0, 5).map((l) => l.admNo);
-  const bottom5 = sorted.slice(-5).map((l) => l.admNo);
-  const learnerAction = (learner, label, className) => (
-    onLearnerClick
-      ? <button className={className || 'ranking-learner-link'} type="button" onClick={() => onLearnerClick(learner)}>{label}</button>
-      : <Link className={className} to={`/report-card/${encodeURIComponent(learner.admNo)}`}>{label}</Link>
-  );
+  const top5 = sorted.slice(0, 5).map((l) => l.admNo)
+  const bottom5 = sorted.slice(-5).map((l) => l.admNo)
+  const learnerAction = (learner, label, className) =>
+    onLearnerClick ? (
+      <button
+        className={className || 'ranking-learner-link'}
+        type="button"
+        onClick={() => onLearnerClick(learner)}
+      >
+        {label}
+      </button>
+    ) : (
+      <Link className={className} to={`/report-card/${encodeURIComponent(learner.admNo)}`}>
+        {label}
+      </Link>
+    )
 
   return (
     <div className="ranking-card">
@@ -68,22 +74,13 @@ export default function RankingTable({ learners, title = 'Rankings', onLearnerCl
 
       {/* Tabs */}
       <div className="tabs">
-        <button
-          className={tab === 'all' ? 'active' : ''}
-          onClick={() => setTab('all')}
-        >
+        <button className={tab === 'all' ? 'active' : ''} onClick={() => setTab('all')}>
           All Students
         </button>
-        <button
-          className={tab === 'pathway' ? 'active' : ''}
-          onClick={() => setTab('pathway')}
-        >
+        <button className={tab === 'pathway' ? 'active' : ''} onClick={() => setTab('pathway')}>
           By Pathway
         </button>
-        <button
-          className={tab === 'stream' ? 'active' : ''}
-          onClick={() => setTab('stream')}
-        >
+        <button className={tab === 'stream' ? 'active' : ''} onClick={() => setTab('stream')}>
           By Stream
         </button>
       </div>
@@ -143,19 +140,20 @@ export default function RankingTable({ learners, title = 'Rankings', onLearnerCl
           </thead>
           <tbody>
             {sorted.map((l) => {
-              const isTop = top5.includes(l.admNo);
-              const isBottom = bottom5.includes(l.admNo) && sorted.length > 5;
+              const isTop = top5.includes(l.admNo)
+              const isBottom = bottom5.includes(l.admNo) && sorted.length > 5
               const overallPosition = getPosition(
                 l,
-                tab === 'pathway' ? 'pathwayPosition' : tab === 'stream' ? 'streamPosition' : 'overallPosition',
-              );
-              const streamPosition = getPosition(l, 'streamPosition');
-              const level = l.level || '—';
+                tab === 'pathway'
+                  ? 'pathwayPosition'
+                  : tab === 'stream'
+                    ? 'streamPosition'
+                    : 'overallPosition',
+              )
+              const streamPosition = getPosition(l, 'streamPosition')
+              const level = l.level || '—'
               return (
-                <tr
-                  key={l.admNo}
-                  className={isTop ? 'row-top' : isBottom ? 'row-bottom' : ''}
-                >
+                <tr key={l.admNo} className={isTop ? 'row-top' : isBottom ? 'row-bottom' : ''}>
                   <td>
                     {overallPosition <= 3 ? (
                       <span className="medal">
@@ -165,9 +163,7 @@ export default function RankingTable({ learners, title = 'Rankings', onLearnerCl
                       overallPosition
                     )}
                   </td>
-                  <td>
-                    {learnerAction(l, l.admNo)}
-                  </td>
+                  <td>{learnerAction(l, l.admNo)}</td>
                   <td>
                     {learnerAction(l, l.name)}
                     {isTop && (
@@ -189,21 +185,21 @@ export default function RankingTable({ learners, title = 'Rankings', onLearnerCl
                   <td>{l.meanScore ?? l.mean}%</td>
                   <td>{l.meanAL}</td>
                   <td>
-                    <span className={`badge badge-${level.slice(0, 2)}`}>
-                      {level}
-                    </span>
+                    <span className={`badge badge-${level.slice(0, 2)}`}>{level}</span>
                   </td>
+                  <td>{overallPosition}/120</td>
+                  <td>{streamPosition}/35</td>
                   <td>
-                    {overallPosition}/120
-                  </td>
-                  <td>
-                    {streamPosition}/35
-                  </td>
-                  <td>
-                    {learnerAction(l, <><FaEye /> Report Card</>, 'btn-small')}
+                    {learnerAction(
+                      l,
+                      <>
+                        <FaEye /> Report Card
+                      </>,
+                      'btn-small',
+                    )}
                   </td>
                 </tr>
-              );
+              )
             })}
           </tbody>
         </table>
@@ -217,5 +213,5 @@ export default function RankingTable({ learners, title = 'Rankings', onLearnerCl
         Click Adm No, Name, or Report Card to open that learner&apos;s A4 Report Card.
       </p>
     </div>
-  );
+  )
 }

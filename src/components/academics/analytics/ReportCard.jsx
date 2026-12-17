@@ -1,7 +1,4 @@
-// src/components/academics/analytics/ReportCard.jsx
-// CEREVYON TECHNOLOGIES - A4 Report Card (210mm x 297mm, Single Page)
-// Icons: react-icons ONLY - no emojis
-import AnalyticsPolygon from './AnalyticsPolygon.jsx';
+import AnalyticsPolygon from './AnalyticsPolygon.jsx'
 import {
   FaSchool,
   FaUser,
@@ -13,7 +10,7 @@ import {
   FaChartBar,
   FaPen,
   FaStar,
-} from 'react-icons/fa';
+} from 'react-icons/fa'
 
 export default function ReportCard({ learner, school }) {
   // Fallback data - for preview when no props passed
@@ -36,18 +33,85 @@ export default function ReportCard({ learner, school }) {
     pathwayTotal: 48,
     // FIXED CBE ORDER: Rows 1-4 Core, Rows 5-7 Electives
     subjects: [
-      { no: 1, name: 'English', desc: 'Reading, communication, academic writing', rubric: 'ME1', al: 6, pct: 66, comment: 'Good progress', next: 'Work on essay structure' },
-      { no: 2, name: 'Kiswahili', desc: 'National language proficiency', rubric: 'EE2', al: 7, pct: 82, comment: 'Very strong', next: 'Maintain level' },
-      { no: 3, name: 'Mathematics - Core Mathematics', desc: 'Core Maths for STEM', rubric: 'EE1', al: 8, pct: 95, comment: 'Exceptional', next: 'Extension work' },
-      { no: 4, name: 'Community Service Learning (CSL)', desc: 'Community projects, civic responsibility', rubric: 'ME1', al: 6, pct: 68, comment: 'Active participant', next: 'Lead a project' },
-      { no: 5, name: 'Biology', desc: 'STEM Elective', rubric: 'EE2', al: 7, pct: 80, comment: 'Strong practicals', next: 'Revise genetics' },
-      { no: 6, name: 'Chemistry', desc: 'STEM Elective', rubric: 'ME1', al: 6, pct: 70, comment: 'Improving', next: 'Practice mole concept' },
-      { no: 7, name: 'Physics', desc: 'STEM Elective', rubric: 'EE2', al: 7, pct: 85, comment: 'Excellent', next: 'Maintain level' },
+      {
+        no: 1,
+        name: 'English',
+        desc: 'Reading, communication, academic writing',
+        rubric: 'ME1',
+        al: 6,
+        pct: 66,
+        comment: 'Good progress',
+        next: 'Work on essay structure',
+      },
+      {
+        no: 2,
+        name: 'Kiswahili',
+        desc: 'National language proficiency',
+        rubric: 'EE2',
+        al: 7,
+        pct: 82,
+        comment: 'Very strong',
+        next: 'Maintain level',
+      },
+      {
+        no: 3,
+        name: 'Mathematics - Core Mathematics',
+        desc: 'Core Maths for STEM',
+        rubric: 'EE1',
+        al: 8,
+        pct: 95,
+        comment: 'Exceptional',
+        next: 'Extension work',
+      },
+      {
+        no: 4,
+        name: 'Community Service Learning (CSL)',
+        desc: 'Community projects, civic responsibility',
+        rubric: 'ME1',
+        al: 6,
+        pct: 68,
+        comment: 'Active participant',
+        next: 'Lead a project',
+      },
+      {
+        no: 5,
+        name: 'Biology',
+        desc: 'STEM Elective',
+        rubric: 'EE2',
+        al: 7,
+        pct: 80,
+        comment: 'Strong practicals',
+        next: 'Revise genetics',
+      },
+      {
+        no: 6,
+        name: 'Chemistry',
+        desc: 'STEM Elective',
+        rubric: 'ME1',
+        al: 6,
+        pct: 70,
+        comment: 'Improving',
+        next: 'Practice mole concept',
+      },
+      {
+        no: 7,
+        name: 'Physics',
+        desc: 'STEM Elective',
+        rubric: 'EE2',
+        al: 7,
+        pct: 85,
+        comment: 'Excellent',
+        next: 'Maintain level',
+      },
     ],
     nonExamined: [
       { name: 'Physical Education (PE)', level: 'ME', comment: 'Active and disciplined' },
       { name: 'ICT Skills', level: 'EE', comment: 'Confident with tools' },
-      { name: 'Pastoral / Religious Instruction', level: 'ME', comment: 'Respectful, participates well' },
+      {
+        name: 'Pastoral / Religious Instruction',
+        level: 'ME',
+        comment: 'Respectful, participates well',
+      },
     ],
     competencies: [
       { name: 'Communication', al: 7 },
@@ -58,9 +122,10 @@ export default function ReportCard({ learner, school }) {
       { name: 'Self-Efficacy', al: 6 },
       { name: 'Learning to Learn', al: 7 },
     ],
-    teacherComment: 'Amina is a disciplined and focused learner. She should push Creativity to reach EE.',
+    teacherComment:
+      'Amina is a disciplined and focused learner. She should push Creativity to reach EE.',
     principalComment: 'Keep up the excellent work. Aim for EE1 in all subjects.',
-  };
+  }
 
   const schoolData = school || {
     code: 'ECS',
@@ -69,7 +134,7 @@ export default function ReportCard({ learner, school }) {
     subCounty: 'Manyatta',
     motto: 'Competency • Character • Community',
     schoolCode: '12345',
-  };
+  }
 
   return (
     <div className="a4">
@@ -221,5 +286,5 @@ export default function ReportCard({ learner, school }) {
 
       <p className="footer">Powered by CEREVYON TECHNOLOGIES</p>
     </div>
-  );
+  )
 }

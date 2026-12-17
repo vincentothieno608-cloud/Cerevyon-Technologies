@@ -4,7 +4,7 @@
 // If no key -> DEMO mode.
 // NO Analytics student data is ever sent to AI.
 
-const env = require('../config/environment');
+const env = require('../config/environment')
 
 const DEMO_MARKING_SCHEME = {
   question: 'Calculate the number of moles in 8g of NaOH. (Na=23, O=16, H=1)',
@@ -41,7 +41,7 @@ const DEMO_MARKING_SCHEME = {
   isDemo: true,
   is_ai_suggestion: true,
   teacher_to_approve: true,
-};
+}
 
 const buildMarkingSchemePrompt = ({ subject, paperType, grade, pathway, questionText }) => {
   return `You are a Kenyan Senior School CBE teacher (Grade ${grade}, ${pathway} pathway).
@@ -63,52 +63,52 @@ Return JSON ONLY with this exact shape:
   "methods": ["string"],
   "practiceQuestion": "string"
 }
-Rules: CBE style, show working, include units, do not invent learner data.`;
-};
+Rules: CBE style, show working, include units, do not invent learner data.`
+}
 
 const buildTutorPrompt = (message) => {
   return `You are CEREVYON AI Tutor for Kenyan Senior School CBE, Grade 10-12.
 Answer simply, step by step, with formula + example. No learner data.
-Student asks: ${message}`;
-};
+Student asks: ${message}`
+}
 
 const buildTimetablePrompt = ({ grade, pathway, focus }) => {
   return `Create a weekly timetable for Kenyan Senior School Grade ${grade}, ${pathway} pathway, Focus: ${focus}.
 Days: Mon-Sat. Slots: 08:00-09:00, 09:00-10:00, 10:30-11:30, 11:30-12:30, 14:00-15:00, 15:00-16:00.
 Return JSON ONLY: {"days": [{"day":"Mon","slots":[{"time":"08:00 - 09:00","subject":"Chemistry","topic":"Mole Concept","type":"Practice"}]}]}
-Use subjects + topics only. No learner names or marks.`;
-};
+Use subjects + topics only. No learner names or marks.`
+}
 
 const parseAIJson = (text) => {
   try {
-    const cleaned = text.replace(/```json|```/g, '').trim();
-    const start = cleaned.indexOf('{');
-    const end = cleaned.lastIndexOf('}');
-    if (start === -1 || end === -1) return null;
-    return JSON.parse(cleaned.slice(start, end + 1));
+    const cleaned = text.replace(/```json|```/g, '').trim()
+    const start = cleaned.indexOf('{')
+    const end = cleaned.lastIndexOf('}')
+    if (start === -1 || end === -1) return null
+    return JSON.parse(cleaned.slice(start, end + 1))
   } catch (e) {
-    return null;
+    return null
   }
-};
+}
 
 const callGemini = async (prompt) => {
-  const key = env.ai.geminiKey;
-  if (!key) return null;
-  const model = env.ai.model.includes('gemini') ? env.ai.model : 'gemini-1.5-flash';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+  const key = env.ai.geminiKey
+  if (!key) return null
+  const model = env.ai.model.includes('gemini') ? env.ai.model : 'gemini-1.5-flash'
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-  });
-  const data = await res.json();
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
-};
+  })
+  const data = await res.json()
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || null
+}
 
 const callOpenAI = async (prompt) => {
-  const key = env.ai.openaiKey;
-  if (!key) return null;
-  const model = env.ai.model.includes('gpt') ? env.ai.model : 'gpt-4o-mini';
+  const key = env.ai.openaiKey
+  if (!key) return null
+  const model = env.ai.model.includes('gpt') ? env.ai.model : 'gpt-4o-mini'
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
@@ -118,16 +118,16 @@ const callOpenAI = async (prompt) => {
       max_tokens: env.ai.maxTokens,
       temperature: 0.3,
     }),
-  });
-  const data = await res.json();
-  return data?.choices?.[0]?.message?.content || null;
-};
+  })
+  const data = await res.json()
+  return data?.choices?.[0]?.message?.content || null
+}
 
 const callAI = async (prompt) => {
-  if (env.ai.geminiKey) return callGemini(prompt);
-  if (env.ai.openaiKey) return callOpenAI(prompt);
-  return null;
-};
+  if (env.ai.geminiKey) return callGemini(prompt)
+  if (env.ai.openaiKey) return callOpenAI(prompt)
+  return null
+}
 
 module.exports = {
   DEMO_MARKING_SCHEME,
@@ -137,4 +137,4 @@ module.exports = {
   parseAIJson,
   callAI,
   getProvider: () => (env.ai.geminiKey ? 'gemini' : env.ai.openaiKey ? 'openai' : 'demo'),
-};
+}

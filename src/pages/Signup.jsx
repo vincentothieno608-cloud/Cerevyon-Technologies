@@ -1,89 +1,109 @@
 // Signup.jsx — Light-green responsive registration page
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { FiUser, FiMail, FiPhone, FiLock, FiEye, FiEyeOff, FiUserPlus } from "react-icons/fi";
-import { useAuth } from "../context/AuthContext";
-import { sanitizeEmailInput } from "../utils/sanitizeEmailInput";
-import "./Auth.css";
+import React, { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { FiUser, FiMail, FiPhone, FiLock, FiEye, FiEyeOff, FiUserPlus } from 'react-icons/fi'
+import { useAuth } from '../context/AuthContext'
+import { sanitizeEmailInput } from '../utils/sanitizeEmailInput'
+import './Auth.css'
 
 const ROLES = [
-  { value: "teacher", label: "Teacher" },
-  { value: "parent", label: "Parent / Student account" },
-];
+  { value: 'teacher', label: 'Teacher' },
+  { value: 'parent', label: 'Parent / Student account' },
+]
 
 export default function Signup() {
-  const { signup } = useAuth();
-  const navigate = useNavigate();
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [role, setRole] = useState("parent");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [agree, setAgree] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [loading, setLoading] = useState(false);
+  const { signup } = useAuth()
+  const navigate = useNavigate()
+  const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [role, setRole] = useState('parent')
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [agree, setAgree] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [loading, setLoading] = useState(false)
 
   async function handleSubmit(event) {
-    event.preventDefault();
-    setError("");
-    setSuccess("");
+    event.preventDefault()
+    setError('')
+    setSuccess('')
 
-    const normalizedName = fullName.trim();
-    const normalizedEmail = sanitizeEmailInput(email);
+    const normalizedName = fullName.trim()
+    const normalizedEmail = sanitizeEmailInput(email)
 
     if (normalizedName.length < 2) {
-      setError("Please enter your full name.");
-      return;
+      setError('Please enter your full name.')
+      return
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setError("Please enter a valid email address.");
-      return;
+      setError('Please enter a valid email address.')
+      return
     }
-    if (phone.replace(/\D/g, "").length < 9) {
-      setError("Please enter a valid phone number.");
-      return;
+    if (phone.replace(/\D/g, '').length < 9) {
+      setError('Please enter a valid phone number.')
+      return
     }
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
+      setError('Password must be at least 6 characters.')
+      return
     }
     if (password !== confirm) {
-      setError("Passwords do not match.");
-      return;
+      setError('Passwords do not match.')
+      return
     }
     if (!agree) {
-      setError("Please agree to the terms before creating your account.");
-      return;
+      setError('Please agree to the terms before creating your account.')
+      return
     }
 
-    setLoading(true);
+    setLoading(true)
     try {
-      const result = await signup({ fullName: normalizedName, email: normalizedEmail, phone: phone.trim(), password, role });
+      const result = await signup({
+        fullName: normalizedName,
+        email: normalizedEmail,
+        phone: phone.trim(),
+        password,
+        role,
+      })
       if (result.needsEmailConfirmation) {
-        setSuccess("Account created. Confirm your email, then sign in to connect with your school.");
+        setSuccess('Account created. Confirm your email, then sign in to connect with your school.')
       } else {
-        navigate("/registration", { replace: true });
+        navigate('/registration', { replace: true })
       }
     } catch (signupError) {
-      setError(signupError instanceof Error ? signupError.message : "Account creation failed. Please try again.");
+      setError(
+        signupError instanceof Error
+          ? signupError.message
+          : 'Account creation failed. Please try again.',
+      )
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   return (
     <div className="auth-page">
       <form className="auth-card" onSubmit={handleSubmit} noValidate>
-        <div className="auth-logo"><FiUserPlus size={24} /></div>
+        <div className="auth-logo">
+          <FiUserPlus size={24} />
+        </div>
         <h1>Create your account</h1>
         <p className="sub">Join CEREVYON to manage your school experience</p>
 
-        {error && <div className="auth-error" role="alert">{error}</div>}
-        {success && <div className="auth-success" role="status">{success}</div>}
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div className="auth-success" role="status">
+            {success}
+          </div>
+        )}
 
         <div className="auth-field">
           <label htmlFor="fullName">Full name</label>
@@ -138,9 +158,16 @@ export default function Signup() {
 
         <div className="auth-field">
           <label htmlFor="role">I am a</label>
-          <select id="role" name="role" value={role} onChange={(event) => setRole(event.target.value)}>
+          <select
+            id="role"
+            name="role"
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+          >
             {ROLES.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
             ))}
           </select>
         </div>
@@ -152,7 +179,7 @@ export default function Signup() {
             <input
               id="password"
               name="password"
-              type={showPassword ? "text" : "password"}
+              type={showPassword ? 'text' : 'password'}
               placeholder="At least 6 characters"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -160,7 +187,12 @@ export default function Signup() {
               minLength={6}
               required
             />
-            <button type="button" className="eye" onClick={() => setShowPassword((shown) => !shown)} aria-label={showPassword ? "Hide password" : "Show password"}>
+            <button
+              type="button"
+              className="eye"
+              onClick={() => setShowPassword((shown) => !shown)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
               {showPassword ? <FiEyeOff size={19} /> : <FiEye size={19} />}
             </button>
           </div>
@@ -173,30 +205,44 @@ export default function Signup() {
             <input
               id="confirm"
               name="confirm"
-              type={showConfirm ? "text" : "password"}
+              type={showConfirm ? 'text' : 'password'}
               placeholder="Re-enter your password"
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
               autoComplete="new-password"
               required
             />
-            <button type="button" className="eye" onClick={() => setShowConfirm((shown) => !shown)} aria-label={showConfirm ? "Hide confirmation password" : "Show confirmation password"}>
+            <button
+              type="button"
+              className="eye"
+              onClick={() => setShowConfirm((shown) => !shown)}
+              aria-label={showConfirm ? 'Hide confirmation password' : 'Show confirmation password'}
+            >
               {showConfirm ? <FiEyeOff size={19} /> : <FiEye size={19} />}
             </button>
           </div>
         </div>
 
         <label className="auth-terms">
-          <input type="checkbox" checked={agree} onChange={(event) => setAgree(event.target.checked)} />
+          <input
+            type="checkbox"
+            checked={agree}
+            onChange={(event) => setAgree(event.target.checked)}
+          />
           <span>I agree to the terms and privacy policy.</span>
         </label>
 
         <button className="auth-btn" disabled={loading}>
-          {loading ? "Creating account..." : "Create account"}
+          {loading ? 'Creating account...' : 'Create account'}
         </button>
 
-        <p className="auth-footer">Already have an account? <Link className="auth-link" to="/login">Sign in</Link></p>
+        <p className="auth-footer">
+          Already have an account?{' '}
+          <Link className="auth-link" to="/login">
+            Sign in
+          </Link>
+        </p>
       </form>
     </div>
-  );
+  )
 }

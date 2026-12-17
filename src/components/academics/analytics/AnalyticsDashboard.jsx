@@ -1,7 +1,4 @@
-// src/components/academics/analytics/AnalyticsDashboard.jsx
-// CEREVYON TECHNOLOGIES - Analytics Dashboard Overview
-// Icons: react-icons ONLY - no emojis
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'
 import {
   FaChartBar,
   FaTrophy,
@@ -13,20 +10,20 @@ import {
   FaPen,
   FaFileAlt,
   FaSlidersH,
-} from 'react-icons/fa';
-import KpiCard from './KpiCard.jsx';
-import AnalyticsPolygon from './AnalyticsPolygon.jsx';
-import PathwayAnalytics from './PathwayAnalytics.jsx';
-import SubjectAnalytics from './SubjectAnalytics.jsx';
+} from 'react-icons/fa'
+import KpiCard from './KpiCard.jsx'
+import AnalyticsPolygon from './AnalyticsPolygon.jsx'
+import PathwayAnalytics from './PathwayAnalytics.jsx'
+import SubjectAnalytics from './SubjectAnalytics.jsx'
 // src/pages/academics/analytics/AnalyticsPage.jsx
 // src/pages/academics/analytics/RankingsPage.jsx
 // src/pages/academics/analytics/ResultEntryPage.jsx
-import '../../../styles/analytics.css';
+import '../../../styles/analytics.css'
 export default function AnalyticsDashboard({ school, learners, streamAvg }) {
   const schoolData = school || {
     name: '',
     code: '',
-  };
+  }
 
   // Sample data - replaced by API in real app
   const sampleLearner = (learners && learners[0]) || {
@@ -50,7 +47,7 @@ export default function AnalyticsDashboard({ school, learners, streamAvg }) {
       { name: 'Chemistry', points: 6 },
       { name: 'Physics', points: 7 },
     ],
-  };
+  }
 
   return (
     <div className="analytics-dashboard">
@@ -61,8 +58,7 @@ export default function AnalyticsDashboard({ school, learners, streamAvg }) {
             <FaChartBar /> Analytics Dashboard
           </h1>
           <p>
-            <FaSchool /> {schoolData.name} • Senior School • Grade 10-12 • CBE Kenya
-            • Term 2 2026
+            <FaSchool /> {schoolData.name} • Senior School • Grade 10-12 • CBE Kenya • Term 2 2026
           </p>
         </div>
         <div className="dash-actions">
@@ -119,22 +115,30 @@ export default function AnalyticsDashboard({ school, learners, streamAvg }) {
         <div className="dist-bars">
           <div className="dist-row">
             <span>EE — Exceeding Expectations</span>
-            <div className="bar"><div className="fill fill-ee" style={{ width: '22%' }} /></div>
+            <div className="bar">
+              <div className="fill fill-ee" style={{ width: '22%' }} />
+            </div>
             <b>22%</b>
           </div>
           <div className="dist-row">
             <span>ME — Meeting Expectations</span>
-            <div className="bar"><div className="fill fill-me" style={{ width: '56%' }} /></div>
+            <div className="bar">
+              <div className="fill fill-me" style={{ width: '56%' }} />
+            </div>
             <b>56%</b>
           </div>
           <div className="dist-row">
             <span>AE — Approaching Expectations</span>
-            <div className="bar"><div className="fill fill-ae" style={{ width: '15%' }} /></div>
+            <div className="bar">
+              <div className="fill fill-ae" style={{ width: '15%' }} />
+            </div>
             <b>15%</b>
           </div>
           <div className="dist-row">
             <span>BE — Below Expectations</span>
-            <div className="bar"><div className="fill fill-be" style={{ width: '7%' }} /></div>
+            <div className="bar">
+              <div className="fill fill-be" style={{ width: '7%' }} />
+            </div>
             <b>7%</b>
           </div>
         </div>
@@ -155,7 +159,10 @@ export default function AnalyticsDashboard({ school, learners, streamAvg }) {
           <h3>
             <FaChartBar /> Featured Learner Polygon — Top Learner
           </h3>
-          <Link to={`/analytics/report-card/${encodeURIComponent(sampleLearner.admNo)}`} className="link">
+          <Link
+            to={`/analytics/report-card/${encodeURIComponent(sampleLearner.admNo)}`}
+            className="link"
+          >
             <FaEye /> View Full Report Card
           </Link>
         </div>
@@ -189,10 +196,10 @@ export default function AnalyticsDashboard({ school, learners, streamAvg }) {
       {/* Trend note */}
       <div className="card trend-note">
         <p>
-          <FaArrowUp /> STEM is leading this term. <FaArrowDown /> Arts & Sports needs
-          support in Creativity and Self-Efficacy — see Polygon Gap Analysis.
+          <FaArrowUp /> STEM is leading this term. <FaArrowDown /> Arts & Sports needs support in
+          Creativity and Self-Efficacy — see Polygon Gap Analysis.
         </p>
       </div>
     </div>
-  );
+  )
 }

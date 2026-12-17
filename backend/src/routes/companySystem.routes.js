@@ -1,2 +1,12 @@
-const e=require('express');const r=e.Router();const auth=require('../middleware/authMiddleware');const user=require('../middleware/require-user');const role=require('../middleware/requireCompanyRole');const c=require('../controllers/companySystem.controller');
-r.use(auth);r.use(user);r.get('/flags',role(['Technical','Super Admin']),c.flags);r.post('/flags',role(['Technical','Super Admin']),c.toggle);r.get('/status',role(['Support','Technical','Finance','Super Admin']),c.status);module.exports=r;
+const e = require('express')
+const r = e.Router()
+const auth = require('../middleware/authMiddleware')
+const user = require('../middleware/require-user')
+const role = require('../middleware/requireCompanyRole')
+const c = require('../controllers/companySystem.controller')
+r.use(auth)
+r.use(user)
+r.get('/flags', role(['Technical', 'Super Admin']), c.flags)
+r.post('/flags', role(['Technical', 'Super Admin']), c.toggle)
+r.get('/status', role(['Support', 'Technical', 'Finance', 'Super Admin']), c.status)
+module.exports = r

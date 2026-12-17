@@ -1,18 +1,24 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FaArrowLeft, FaCalendarAlt } from 'react-icons/fa';
-import { classApi, subjectApi, timeSlotApi, timetableApi } from '../../../services/timetable.service';
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { FaArrowLeft, FaCalendarAlt, FaPrint } from 'react-icons/fa'
+import { printPage } from '../../../utils/print'
+import {
+  classApi,
+  subjectApi,
+  timeSlotApi,
+  timetableApi,
+} from '../../../services/timetable.service'
 
-const DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
 export default function TeacherTimetablePage() {
-  const navigate = useNavigate();
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const navigate = useNavigate()
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    let active = true;
+    let active = true
 
     async function loadSchedule() {
       try {
@@ -21,25 +27,25 @@ export default function TeacherTimetablePage() {
           classApi.list(),
           subjectApi.list(),
           timeSlotApi.list(),
-        ]);
-        const classesById = new Map(classes.map(classItem => [classItem.id, classItem]));
-        const subjectsByCode = new Map(subjects.map(subject => [subject.code, subject]));
-        const timeSlotsByTimetable = new Map();
-        timeSlots.forEach(slot => {
-          if (!slot.timetable_id || !slot.lesson_number) return;
-          const slots = timeSlotsByTimetable.get(slot.timetable_id) || new Map();
-          slots.set(slot.lesson_number, `${slot.start_time}-${slot.end_time}`);
-          timeSlotsByTimetable.set(slot.timetable_id, slots);
-        });
+        ])
+        const classesById = new Map(classes.map((classItem) => [classItem.id, classItem]))
+        const subjectsByCode = new Map(subjects.map((subject) => [subject.code, subject]))
+        const timeSlotsByTimetable = new Map()
+        timeSlots.forEach((slot) => {
+          if (!slot.timetable_id || !slot.lesson_number) return
+          const slots = timeSlotsByTimetable.get(slot.timetable_id) || new Map()
+          slots.set(slot.lesson_number, `${slot.start_time}-${slot.end_time}`)
+          timeSlotsByTimetable.set(slot.timetable_id, slots)
+        })
         const timetableEntries = await Promise.all(
-          timetables.map(async timetable => ({
+          timetables.map(async (timetable) => ({
             timetable,
             entries: await timetableApi.entries(timetable.id),
           })),
-        );
+        )
         const assignments = timetableEntries.flatMap(({ timetable, entries }) =>
-          entries.map(entry => {
-            const classItem = classesById.get(entry.class_id);
+          entries.map((entry) => {
+            const classItem = classesById.get(entry.class_id)
             return {
               id: entry.id,
               timetable: timetable.title,
@@ -52,34 +58,47 @@ export default function TeacherTimetablePage() {
                 : 'Assigned class',
               subject: subjectsByCode.get(entry.subject_code)?.name || entry.subject_code,
               room: entry.room || '',
-            };
+            }
           }),
-        );
-        assignments.sort((left, right) =>
-          (DAY_ORDER.indexOf(left.day) - DAY_ORDER.indexOf(right.day))
-          || (left.lesson - right.lesson)
-          || left.className.localeCompare(right.className),
-        );
+        )
+        assignments.sort(
+          (left, right) =>
+            DAY_ORDER.indexOf(left.day) - DAY_ORDER.indexOf(right.day) ||
+            left.lesson - right.lesson ||
+            left.className.localeCompare(right.className),
+        )
 
-        if (active) setRows(assignments);
+        if (active) setRows(assignments)
       } catch (loadError) {
-        if (active) setError(loadError instanceof Error ? loadError.message : 'Could not load your timetable.');
+        if (active)
+          setError(
+            loadError instanceof Error ? loadError.message : 'Could not load your timetable.',
+          )
       } finally {
-        if (active) setLoading(false);
+        if (active) setLoading(false)
       }
     }
 
-    loadSchedule();
-    return () => { active = false; };
-  }, []);
+    loadSchedule()
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
     <main style={{ maxWidth: 1100, margin: '0 auto', padding: '24px' }}>
-      <button type="button" onClick={() => navigate('/academics')}>
-        <FaArrowLeft /> Back to Academics
-      </button>
+      <div className="no-print">
+        <button type="button" onClick={() => navigate('/academics')}>
+          <FaArrowLeft /> Back to Academics
+        </button>{' '}
+        <button type="button" onClick={() => printPage({ size: 'A4 landscape', margin: '10mm' })}>
+          <FaPrint /> Print / Save PDF
+        </button>
+      </div>
       <header style={{ margin: '24px 0' }}>
-        <h1><FaCalendarAlt /> My Assigned Timetable</h1>
+        <h1>
+          <FaCalendarAlt /> My Assigned Timetable
+        </h1>
         <p>Only timetable lessons assigned to your linked teacher account are shown.</p>
       </header>
       {error && <p role="alert">{error}</p>}
@@ -101,7 +120,7 @@ export default function TeacherTimetablePage() {
               </tr>
             </thead>
             <tbody>
-              {rows.map(row => (
+              {rows.map((row) => (
                 <tr key={row.id}>
                   <td>{row.day}</td>
                   <td>{row.lesson}</td>
@@ -117,8 +136,11 @@ export default function TeacherTimetablePage() {
           </table>
         </div>
       ) : !error ? (
-        <p>No timetable lessons are assigned to your account yet. Ask your School Admin to link your teacher account and assign your classes and subjects.</p>
+        <p>
+          No timetable lessons are assigned to your account yet. Ask your School Admin to link your
+          teacher account and assign your classes and subjects.
+        </p>
       ) : null}
     </main>
-  );
+  )
 }

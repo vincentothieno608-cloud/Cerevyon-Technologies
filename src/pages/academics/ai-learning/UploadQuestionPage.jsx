@@ -1,10 +1,9 @@
-// src/pages/academics/ai-learning/UploadQuestionPage.jsx
 // CEREVYON - Upload Question Page (full page)
 
-import { AILearningProvider } from '../../../context/AILearningContext';
-import UploadCard from '../../../components/academics/ai-learning/UploadCard';
-import MarkingSchemeView from '../../../components/academics/ai-learning/MarkingSchemeView';
-import '../../../styles/ai-learning.css';
+import { AILearningProvider } from '../../../context/AILearningContext'
+import UploadCard from '../../../components/academics/ai-learning/UploadCard'
+import MarkingSchemeView from '../../../components/academics/ai-learning/MarkingSchemeView'
+import '../../../styles/ai-learning.css'
 
 const UploadQuestionPage = () => {
   return (
@@ -26,7 +25,7 @@ const UploadQuestionPage = () => {
         <footer className="ai-footer">Powered by CEREVYON TECHNOLOGIES</footer>
       </div>
     </AILearningProvider>
-  );
-};
+  )
+}
 
-export default UploadQuestionPage;
+export default UploadQuestionPage

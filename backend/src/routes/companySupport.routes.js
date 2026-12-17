@@ -1,2 +1,11 @@
-const e=require('express');const r=e.Router();const auth=require('../middleware/authMiddleware');const user=require('../middleware/require-user');const role=require('../middleware/requireCompanyRole');const c=require('../controllers/companySupport.controller');
-r.use(auth);r.use(user);r.get('/tickets',role(['Support','Technical','Finance','Super Admin']),c.list);r.put('/tickets/:id',role(['Support','Technical','Super Admin']),c.update);module.exports=r;
+const e = require('express')
+const r = e.Router()
+const auth = require('../middleware/authMiddleware')
+const user = require('../middleware/require-user')
+const role = require('../middleware/requireCompanyRole')
+const c = require('../controllers/companySupport.controller')
+r.use(auth)
+r.use(user)
+r.get('/tickets', role(['Support', 'Technical', 'Finance', 'Super Admin']), c.list)
+r.put('/tickets/:id', role(['Support', 'Technical', 'Super Admin']), c.update)
+module.exports = r

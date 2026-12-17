@@ -1,0 +1,68 @@
+/* ============================================================
+   Cerevyon design tokens — single source of truth for colors.
+   Import before any other stylesheet. Never hardcode hex values
+   in components; reference these tokens instead.
+   ============================================================ */
+
+:root {
+  /* ---- Brand green scale ---- */
+  --brand-950: #052e16;
+  --brand-900: #14532d;
+  --brand-800: #166534;
+  --brand-700: #15803d;
+  --brand-600: #16a34a;
+  --brand-500: #22c55e;
+  --brand-400: #4ade80;
+  --brand-300: #86efac;
+  --brand-200: #bbf7d0;
+  --brand-100: #d1fae5;
+  --brand-50: #dcfce7;
+  --brand-25: #f0fdf4;
+
+  /* Muted sage green for secondary text and soft accents */
+  --brand-muted: #4d7c5f;
+  /* Near-black green for primary text */
+  --brand-ink: #1a2e1a;
+  /* Standard greenish border */
+  --brand-border: #d7ebdd;
+
+  /* ---- Neutrals ---- */
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --slate-200: #e2e8f0;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+
+  /* ---- Warning ---- */
+  --warning-bg: #fef9c3;
+  --warning-border: #fde68a;
+  --warning-text: #854d0e;
+  --warning-strong: #f59e0b;
+
+  /* ---- Danger ---- */
+  --danger-bg-soft: #fef2f2;
+  --danger-bg: #fee2e2;
+  --danger-border: #fecaca;
+  --danger-text: #991b1b;
+  --danger-accent: #dc2626;
+  --danger-bright: #fca5a5; /* light red for dark backgrounds */
+
+  /* ---- Info ---- */
+  --info-bg: #dbeafe;
+  --info-accent: #2563eb;
+  --info-text: #1e40af;
+
+  /* ---- Semantic aliases ---- */
+  --color-bg: var(--brand-25);
+  --color-surface: #ffffff;
+  --color-text: var(--brand-ink);
+  --color-text-secondary: var(--brand-muted);
+  --color-text-muted: var(--slate-500);
+  --color-primary: var(--brand-600);
+  --color-primary-dark: var(--brand-900);
+  --color-border: var(--brand-border);
+}

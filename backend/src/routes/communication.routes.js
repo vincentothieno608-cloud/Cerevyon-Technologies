@@ -1,10 +1,11 @@
-const express = require('express'); const router = express.Router();
-const schoolAuth = require('../middleware/auth');
-const requireRole = require('../middleware/requireRole');
-const { validateAnnouncement } = require('../middleware/validateAdministration');
-const c = require('../controllers/communication.controller');
-router.use(schoolAuth);
-router.post('/announcements', requireRole(['school_admin']), validateAnnouncement, c.create);
-router.get('/announcements', requireRole(['school_admin']), c.list);
-router.post('/announcements/:id/opened', requireRole(['school_admin']), c.markOpened);
-module.exports = router;
+const express = require('express')
+const router = express.Router()
+const schoolAuth = require('../middleware/auth')
+const requireRole = require('../middleware/requireRole')
+const { validateAnnouncement } = require('../middleware/validateAdministration')
+const c = require('../controllers/communication.controller')
+router.use(schoolAuth)
+router.post('/announcements', requireRole(['school_admin']), validateAnnouncement, c.create)
+router.get('/announcements', requireRole(['school_admin']), c.list)
+router.post('/announcements/:id/opened', requireRole(['school_admin']), c.markOpened)
+module.exports = router

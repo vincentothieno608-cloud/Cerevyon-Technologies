@@ -1,7 +1,4 @@
-// src/components/academics/analytics/KpiCard.jsx
-// CEREVYON TECHNOLOGIES - KPI Card
-// Icons: react-icons ONLY - no emojis
-import { FaArrowUp, FaArrowDown, FaMinus, FaChartBar } from 'react-icons/fa';
+import { FaArrowUp, FaArrowDown, FaMinus, FaChartBar } from 'react-icons/fa'
 
 export default function KpiCard({
   title,
@@ -12,11 +9,11 @@ export default function KpiCard({
   trendText,
 }) {
   const renderTrendIcon = () => {
-    if (trend === 'up') return <FaArrowUp className="trend-icon up" />;
-    if (trend === 'down') return <FaArrowDown className="trend-icon down" />;
-    if (trend === 'flat') return <FaMinus className="trend-icon flat" />;
-    return null;
-  };
+    if (trend === 'up') return <FaArrowUp className="trend-icon up" />
+    if (trend === 'down') return <FaArrowDown className="trend-icon down" />
+    if (trend === 'flat') return <FaMinus className="trend-icon flat" />
+    return null
+  }
 
   return (
     <div className="kpi">
@@ -35,5 +32,5 @@ export default function KpiCard({
         </div>
       )}
     </div>
-  );
+  )
 }

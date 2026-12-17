@@ -1,28 +1,28 @@
-// src/components/academics/ai-learning/QuizCard.jsx
 // CEREVYON - Practice Quiz Card
 
-import { useState } from 'react';
-import { FiClock, FiCheckCircle, FiXCircle } from 'react-icons/fi';
+import { useState } from 'react'
+import { FiClock, FiCheckCircle, FiXCircle } from 'react-icons/fi'
 
 const QuizCard = ({ quiz }) => {
-
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(null)
 
   return (
     <div className="ai-card">
-
       <div className="ai-card-title">
         {quiz.subject} Quiz
-        <span className="ai-muted"><FiClock /> 10:00</span>
+        <span className="ai-muted">
+          <FiClock /> 10:00
+        </span>
       </div>
 
-      <p><strong>{quiz.question}</strong></p>
+      <p>
+        <strong>{quiz.question}</strong>
+      </p>
 
       <div className="ai-options">
         {quiz.options.map((opt, i) => {
-
-          const isCorrect = selected === i && i === quiz.answer;
-          const isWrong = selected === i && i !== quiz.answer;
+          const isCorrect = selected === i && i === quiz.answer
+          const isWrong = selected === i && i !== quiz.answer
 
           return (
             <button
@@ -34,7 +34,7 @@ const QuizCard = ({ quiz }) => {
               {isCorrect && <FiCheckCircle />}
               {isWrong && <FiXCircle />}
             </button>
-          );
+          )
         })}
       </div>
 
@@ -45,9 +45,8 @@ const QuizCard = ({ quiz }) => {
             : 'Not quite. Try again - check the formula.'}
         </p>
       )}
-
     </div>
-  );
-};
+  )
+}
 
-export default QuizCard;
+export default QuizCard

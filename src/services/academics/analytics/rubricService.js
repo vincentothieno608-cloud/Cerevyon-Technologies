@@ -1,11 +1,8 @@
-// src/services/academics/analytics/rubricService.js
-// CEREVYON TECHNOLOGIES - Rubric Service
-// FILE 27 in Analytics-Only list
 // getRubrics(), saveCustomRubric(), resetToDefault()
 // Default CBE = LOCKED, never written. Custom = per-school, separate table.
 // School = default from SchoolContext (set at registration) - NOT a dropdown.
-// Database: Supabase ONLY - table: custom_rubrics
-import { supabase } from '../../supabaseClient';
+
+import { supabase } from '../../supabaseClient'
 // If supabaseClient lives elsewhere, adjust import to match File 13 / 23 / 24 / 25 / 26.
 
 // Default CBE - LOCKED. Must match File 11 + File 21 + src/utils/cbe.js
@@ -18,14 +15,14 @@ export const DEFAULT_RUBRICS = [
   { code: 'AE2', label: 'Approaching Expectations 2', min: 21, max: 30, points: 3, al: 6 },
   { code: 'BE1', label: 'Below Expectations 1', min: 11, max: 20, points: 2, al: 7 },
   { code: 'BE2', label: 'Below Expectations 2', min: 0, max: 10, points: 1, al: 8 },
-];
+]
 
 export const DEFAULT_NON_EXAMINED = [
   { code: 'EE', label: 'Exceeding Expectations' },
   { code: 'ME', label: 'Meeting Expectations' },
   { code: 'AE', label: 'Approaching Expectations' },
   { code: 'BE', label: 'Below Expectations' },
-];
+]
 
 /**
  * getRubrics({ schoolId })
@@ -39,8 +36,8 @@ export const getRubrics = async ({ schoolId } = {}) => {
       .from('custom_rubrics')
       .select('*')
       .eq('school_id', schoolId)
-      .order('max_marks', { ascending: false });
-    if (error) throw error;
+      .order('max_marks', { ascending: false })
+    if (error) throw error
 
     const customRubrics = (data || []).map((r) => ({
       id: r.id,
@@ -52,15 +49,15 @@ export const getRubrics = async ({ schoolId } = {}) => {
       comment: r.comment || '',
       isActive: !!r.is_active,
       isCustom: true,
-    }));
+    }))
 
-    const active = customRubrics.find((r) => r.isActive) ? 'custom' : 'default';
-    return { defaultRubrics: DEFAULT_RUBRICS, customRubrics, activeRubricSet: active };
+    const active = customRubrics.find((r) => r.isActive) ? 'custom' : 'default'
+    return { defaultRubrics: DEFAULT_RUBRICS, customRubrics, activeRubricSet: active }
   } catch (e) {
-    console.warn('[CEREVYON] getRubrics fallback to default:', e?.message);
-    return { defaultRubrics: DEFAULT_RUBRICS, customRubrics: [], activeRubricSet: 'default' };
+    console.warn('[CEREVYON] getRubrics fallback to default:', e?.message)
+    return { defaultRubrics: DEFAULT_RUBRICS, customRubrics: [], activeRubricSet: 'default' }
   }
-};
+}
 
 /**
  * saveCustomRubric({ schoolId, rubric })
@@ -79,18 +76,28 @@ export const saveCustomRubric = async ({ schoolId, rubric }) => {
     comment: rubric.comment?.trim() || '',
     is_active: !!rubric.isActive,
     updated_at: new Date().toISOString(),
-  };
-
-  // If editing, keep same row - use id if provided, else upsert by school+code
-  let query;
-  if (rubric.id && !String(rubric.id).startsWith('custom-')) {
-    query = supabase.from('custom_rubrics').update(payload).eq('id', rubric.id).eq('school_id', schoolId).select().single();
-  } else {
-    query = supabase.from('custom_rubrics').upsert(payload, { onConflict: 'school_id,code' }).select().single();
   }
 
-  const { data, error } = await query;
-  if (error) throw error;
+  // If editing, keep same row - use id if provided, else upsert by school+code
+  let query
+  if (rubric.id && !String(rubric.id).startsWith('custom-')) {
+    query = supabase
+      .from('custom_rubrics')
+      .update(payload)
+      .eq('id', rubric.id)
+      .eq('school_id', schoolId)
+      .select()
+      .single()
+  } else {
+    query = supabase
+      .from('custom_rubrics')
+      .upsert(payload, { onConflict: 'school_id,code' })
+      .select()
+      .single()
+  }
+
+  const { data, error } = await query
+  if (error) throw error
 
   return {
     id: data.id,
@@ -102,8 +109,8 @@ export const saveCustomRubric = async ({ schoolId, rubric }) => {
     comment: data.comment || '',
     isActive: !!data.is_active,
     isCustom: true,
-  };
-};
+  }
+}
 
 /**
  * deleteCustomRubric({ schoolId, id })
@@ -114,10 +121,10 @@ export const deleteCustomRubric = async ({ schoolId, id }) => {
     .from('custom_rubrics')
     .delete()
     .eq('school_id', schoolId)
-    .eq('id', id);
-  if (error) throw error;
-  return true;
-};
+    .eq('id', id)
+  if (error) throw error
+  return true
+}
 
 /**
  * setActiveCustomRubric({ schoolId, id })
@@ -128,19 +135,19 @@ export const setActiveCustomRubric = async ({ schoolId, id }) => {
   const { error: offError } = await supabase
     .from('custom_rubrics')
     .update({ is_active: false })
-    .eq('school_id', schoolId);
-  if (offError) throw offError;
+    .eq('school_id', schoolId)
+  if (offError) throw offError
 
   if (id) {
     const { error } = await supabase
       .from('custom_rubrics')
       .update({ is_active: true })
       .eq('school_id', schoolId)
-      .eq('id', id);
-    if (error) throw error;
+      .eq('id', id)
+    if (error) throw error
   }
-  return true;
-};
+  return true
+}
 
 /**
  * resetToDefault({ schoolId })
@@ -148,30 +155,36 @@ export const setActiveCustomRubric = async ({ schoolId, id }) => {
  * Use when school wants pure CBE again.
  */
 export const resetToDefault = async ({ schoolId }) => {
-  const { error } = await supabase
-    .from('custom_rubrics')
-    .delete()
-    .eq('school_id', schoolId);
-  if (error) throw error;
-  return { defaultRubrics: DEFAULT_RUBRICS, customRubrics: [], activeRubricSet: 'default' };
-};
+  const { error } = await supabase.from('custom_rubrics').delete().eq('school_id', schoolId)
+  if (error) throw error
+  return { defaultRubrics: DEFAULT_RUBRICS, customRubrics: [], activeRubricSet: 'default' }
+}
 
 /**
  * getRubricForMarks(marks, { customRubrics, activeRubricSet })
  * Pure helper - no DB. Used by Result Entry / Report Card to map marks -> code/points/AL.
  */
-export const getRubricForMarks = (marks, { customRubrics = [], activeRubricSet = 'default' } = {}) => {
-  if (marks === '' || marks === null || marks === undefined) return null;
-  const m = Number(marks);
-  if (Number.isNaN(m)) return null;
-  const list = activeRubricSet === 'custom' && customRubrics.length > 0 ? customRubrics : DEFAULT_RUBRICS;
-  const match = list.find((r) => m >= Number(r.min) && m <= Number(r.max));
-  if (!match) return null;
-  return { ...match, al: match.al ?? Math.max(1, 9 - Number(match.points || 1)) };
-};
+export const getRubricForMarks = (
+  marks,
+  { customRubrics = [], activeRubricSet = 'default' } = {},
+) => {
+  if (marks === '' || marks === null || marks === undefined) return null
+  const m = Number(marks)
+  if (Number.isNaN(m)) return null
+  const list =
+    activeRubricSet === 'custom' && customRubrics.length > 0 ? customRubrics : DEFAULT_RUBRICS
+  const match = list.find((r) => m >= Number(r.min) && m <= Number(r.max))
+  if (!match) return null
+  return { ...match, al: match.al ?? Math.max(1, 9 - Number(match.points || 1)) }
+}
 
 export default {
-  getRubrics, saveCustomRubric, deleteCustomRubric,
-  setActiveCustomRubric, resetToDefault, getRubricForMarks,
-  DEFAULT_RUBRICS, DEFAULT_NON_EXAMINED,
-};
+  getRubrics,
+  saveCustomRubric,
+  deleteCustomRubric,
+  setActiveCustomRubric,
+  resetToDefault,
+  getRubricForMarks,
+  DEFAULT_RUBRICS,
+  DEFAULT_NON_EXAMINED,
+}

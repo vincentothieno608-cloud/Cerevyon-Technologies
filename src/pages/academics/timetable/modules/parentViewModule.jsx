@@ -1,2 +1,4 @@
-import ParentView from '../../../../components/academics/timetable/ParentView';
-export default function ParentViewModule() { return <ParentView />; }
+import ParentView from '../../../../components/academics/timetable/ParentView'
+export default function ParentViewModule() {
+  return <ParentView />
+}

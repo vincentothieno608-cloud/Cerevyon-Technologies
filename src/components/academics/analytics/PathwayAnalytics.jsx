@@ -1,7 +1,4 @@
-// src/components/academics/analytics/PathwayAnalytics.jsx
-// CEREVYON TECHNOLOGIES - Pathway Analytics
-// Icons: react-icons ONLY - no emojis
-import { useState } from 'react';
+import { useState } from 'react'
 import {
   FaRoute,
   FaFlask,
@@ -12,10 +9,10 @@ import {
   FaChartBar,
   FaArrowUp,
   FaArrowDown,
-} from 'react-icons/fa';
+} from 'react-icons/fa'
 
 export default function PathwayAnalytics({ pathways }) {
-  const [selected, setSelected] = useState('All'); // All | STEM | Social Sciences | Arts & Sports Science
+  const [selected, setSelected] = useState('All') // All | STEM | Social Sciences | Arts & Sports Science
 
   // Sample data - replaced by API in real app
   const sample = [
@@ -76,18 +73,18 @@ export default function PathwayAnalytics({ pathways }) {
       bestTrack: 'Arts (66.1%)',
       weakestTrack: 'Sports Science (62.8%)',
     },
-  ];
+  ]
 
-  const rows = pathways && pathways.length > 0 ? pathways : sample;
-  const filtered = selected === 'All' ? rows : rows.filter((p) => p.name === selected);
+  const rows = pathways && pathways.length > 0 ? pathways : sample
+  const filtered = selected === 'All' ? rows : rows.filter((p) => p.name === selected)
 
-  const best = [...rows].sort((a, b) => b.meanScore - a.meanScore)[0];
+  const best = [...rows].sort((a, b) => b.meanScore - a.meanScore)[0]
 
   const getIcon = (icon) => {
-    if (icon === 'flask') return <FaFlask />;
-    if (icon === 'globe') return <FaGlobe />;
-    return <FaPalette />;
-  };
+    if (icon === 'flask') return <FaFlask />
+    if (icon === 'globe') return <FaGlobe />
+    return <FaPalette />
+  }
 
   return (
     <div className="card pathway-analytics">
@@ -108,8 +105,7 @@ export default function PathwayAnalytics({ pathways }) {
       </div>
 
       <p className="pathway-summary">
-        <FaTrophy /> Leading Pathway: <b>{best.name}</b> — {best.meanScore}% (Mean AL{' '}
-        {best.meanAL})
+        <FaTrophy /> Leading Pathway: <b>{best.name}</b> — {best.meanScore}% (Mean AL {best.meanAL})
       </p>
 
       <div className="pathway-grid">
@@ -163,8 +159,7 @@ export default function PathwayAnalytics({ pathways }) {
             </div>
 
             <div className="pathway-top">
-              <FaTrophy /> Top Learner: <b>{p.topLearner}</b> ({p.topAdmNo}) —{' '}
-              {p.topScore}
+              <FaTrophy /> Top Learner: <b>{p.topLearner}</b> ({p.topAdmNo}) — {p.topScore}
             </div>
           </div>
         ))}
@@ -185,5 +180,5 @@ export default function PathwayAnalytics({ pathways }) {
         ))}
       </div>
     </div>
-  );
+  )
 }

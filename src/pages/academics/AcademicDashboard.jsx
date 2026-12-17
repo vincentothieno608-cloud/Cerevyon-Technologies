@@ -1,51 +1,65 @@
-import { useNavigate } from "react-router-dom";
-import { FaArrowLeft, FaArrowRight, FaCalendarAlt, FaChartLine, FaGraduationCap, FaRobot } from "react-icons/fa";
-import { useAuth } from "../../context/AuthContext";
-import "./AcademicDashboard.css";
+import { useNavigate } from 'react-router-dom'
+import {
+  FaArrowLeft,
+  FaArrowRight,
+  FaCalendarAlt,
+  FaChartLine,
+  FaGraduationCap,
+  FaRobot,
+} from 'react-icons/fa'
+import { useAuth } from '../../context/AuthContext'
+import './AcademicDashboard.css'
 
 const ACADEMIC_FEATURES = [
   {
     icon: <FaChartLine />,
-    title: "Analytics",
-    description: "Review academic results and student performance insights.",
-    color: "#2563eb",
-    path: "/academics/analytics",
+    title: 'Analytics',
+    description: 'Review academic results and student performance insights.',
+    color: 'var(--info-accent)',
+    path: '/academics/analytics',
   },
   {
     icon: <FaRobot />,
-    title: "AI Learning",
-    description: "Get study support, practice questions, and personalized plans.",
-    color: "#7c3aed",
-    path: "/academics/ai-learning",
+    title: 'AI Learning',
+    description: 'Get study support, practice questions, and personalized plans.',
+    color: '#7c3aed',
+    path: '/academics/ai-learning',
   },
   {
     icon: <FaCalendarAlt />,
-    title: "Timetable",
-    description: "View your assigned timetable.",
-    color: "#0891b2",
-    path: "/academics/timetable",
+    title: 'Timetable',
+    description: 'View your assigned timetable.',
+    color: '#0891b2',
+    path: '/academics/timetable',
   },
-];
+]
 
 export default function AcademicDashboard() {
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const name = user?.name || user?.email?.split("@")[0] || "User";
-  const isSchoolAdmin = ["school_admin", "admin", "Major Admin", "principal", "deputy"].includes(user?.role);
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const name = user?.name || user?.email?.split('@')[0] || 'User'
+  const isSchoolAdmin = ['school_admin', 'admin', 'Major Admin', 'principal', 'deputy'].includes(
+    user?.role,
+  )
   const visibleFeatures = ACADEMIC_FEATURES.filter((feature) => {
-    if (feature.title === "AI Learning") return true;
-    if (feature.title === "Analytics") return isSchoolAdmin || user?.role === "teacher";
-    return isSchoolAdmin || user?.role === "teacher";
-  });
+    if (feature.title === 'AI Learning') return true
+    if (feature.title === 'Analytics') return isSchoolAdmin || user?.role === 'teacher'
+    return isSchoolAdmin || user?.role === 'teacher'
+  })
 
   return (
     <div className="academic-dash">
       <header className="academic-dash-top">
         <div className="dash-brand">
-          <span className="dash-logo"><FaGraduationCap /></span>
-          <div><strong>CEREVYON</strong><small>TECHNOLOGIES</small></div>
+          <span className="dash-logo">
+            <FaGraduationCap />
+          </span>
+          <div>
+            <strong>CEREVYON</strong>
+            <small>TECHNOLOGIES</small>
+          </div>
         </div>
-        <button className="academic-back" onClick={() => navigate("/dashboard")}>
+        <button className="academic-back" onClick={() => navigate('/dashboard')}>
           <FaArrowLeft /> Main Dashboard
         </button>
       </header>
@@ -82,5 +96,5 @@ export default function AcademicDashboard() {
         </div>
       </main>
     </div>
-  );
+  )
 }

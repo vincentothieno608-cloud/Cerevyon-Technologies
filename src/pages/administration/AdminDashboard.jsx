@@ -1,17 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { FaUsers, FaChalkboardTeacher, FaUserFriends, FaSchool, FaLayerGroup } from 'react-icons/fa';
-import { getDashboard, getSchool } from '../../services/administrationService';
-import StatCard from '../../components/administration/StatCard';
-import ActivityFeed from '../../components/administration/ActivityFeed';
-import AdminTabs from '../../components/administration/AdminTabs';
-import StudentManagement from './students/StudentManagement';
-import StaffManagement from './staff/StaffManagement';
-import ParentManagement from './parents/ParentManagement';
-import ClassesAndStreams from './classes/ClassesAndStreams';
-import CommunicationDashboard from './communication/Dashboard';
-import SchoolManagement from './school/SchoolManagement';
-import Settings from './settings/Settings';
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { FaUsers, FaChalkboardTeacher, FaUserFriends, FaSchool, FaLayerGroup } from 'react-icons/fa'
+import { getDashboard, getSchool } from '../../services/administrationService'
+import StatCard from '../../components/administration/StatCard'
+import ActivityFeed from '../../components/administration/ActivityFeed'
+import AdminTabs from '../../components/administration/AdminTabs'
+import StudentManagement from './students/StudentManagement'
+import StaffManagement from './staff/StaffManagement'
+import ParentManagement from './parents/ParentManagement'
+import ClassesAndStreams from './classes/ClassesAndStreams'
+import CommunicationDashboard from './communication/Dashboard'
+import SchoolManagement from './school/SchoolManagement'
+import Settings from './settings/Settings'
 
 const TABS = [
   { key: 'students', label: 'Student Management' },
@@ -21,33 +21,53 @@ const TABS = [
   { key: 'communication', label: 'Communication' },
   { key: 'school', label: 'School Management' },
   { key: 'settings', label: 'Settings' },
-];
+]
 
 export default function AdminDashboard() {
-  const navigate = useNavigate();
-  const { '*': tabPath } = useParams();
-  const tab = tabPath || 'students';
-  const [school, setSchool] = useState(null);
-  const [counts, setCounts] = useState({ students: 0, staff: 0, parents: 0, classes: 0, streams: 0 });
-  const [activity, setActivity] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const navigate = useNavigate()
+  const { '*': tabPath } = useParams()
+  const tab = tabPath || 'students'
+  const [school, setSchool] = useState(null)
+  const [counts, setCounts] = useState({
+    students: 0,
+    staff: 0,
+    parents: 0,
+    classes: 0,
+    streams: 0,
+  })
+  const [activity, setActivity] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       try {
-        const [s, d] = await Promise.all([getSchool(), getDashboard()]);
-        setSchool(s); setCounts(d.counts || {}); setActivity(d.activity || []);
-      } catch (e) { setError(e.message); } finally { setLoading(false); }
-    })();
-  }, []);
-  if (loading) return <div className="admin-loading">Loading Administration...</div>;
-  if (error) return <div className="admin-error">{error}</div>;
-  const effectiveSchool = school;
+        const [s, d] = await Promise.all([getSchool(), getDashboard()])
+        setSchool(s)
+        setCounts(d.counts || {})
+        setActivity(d.activity || [])
+      } catch (e) {
+        setError(e.message)
+      } finally {
+        setLoading(false)
+      }
+    })()
+  }, [])
+  if (loading) return <div className="admin-loading">Loading Administration...</div>
+  if (error) return <div className="admin-error">{error}</div>
+  const effectiveSchool = school
   return (
     <div className="admin-page">
       <div className="admin-header">
-        <div><h1>ADMINISTRATION &gt; Dashboard</h1><p>{school?.name} ({school?.code}) • {school?.school_settings?.[0]?.term || 'Term 2'} {school?.school_settings?.[0]?.academic_year || '2026'}</p></div>
-        <div><span className="role-chip">{effectiveSchool.role}</span></div>
+        <div>
+          <h1>ADMINISTRATION &gt; Dashboard</h1>
+          <p>
+            {school?.name} ({school?.code}) • {school?.school_settings?.[0]?.term || 'Term 2'}{' '}
+            {school?.school_settings?.[0]?.academic_year || '2026'}
+          </p>
+        </div>
+        <div>
+          <span className="role-chip">{effectiveSchool.role}</span>
+        </div>
       </div>
       <div className="stat-grid">
         <StatCard label="Total Students" value={counts.students} icon={<FaUsers />} />
@@ -72,5 +92,5 @@ export default function AdminDashboard() {
       <ActivityFeed items={activity} />
       <footer className="admin-footer">Powered by CEREVYON TECHNOLOGIES</footer>
     </div>
-  );
+  )
 }

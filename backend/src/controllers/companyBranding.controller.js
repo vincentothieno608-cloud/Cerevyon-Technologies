@@ -1,12 +1,12 @@
-const branding = require('../services/companyBranding.service');
+const branding = require('../services/companyBranding.service')
 
 exports.getLogo = async (_request, response, next) => {
   try {
-    response.json({ success: true, data: await branding.getLogo() });
+    response.json({ success: true, data: await branding.getLogo() })
   } catch (error) {
-    next(error);
+    next(error)
   }
-};
+}
 
 exports.uploadLogo = async (request, response, next) => {
   try {
@@ -14,9 +14,9 @@ exports.uploadLogo = async (request, response, next) => {
       data: request.body.data,
       mimeType: request.body.mimeType,
       staffEmail: request.user.email,
-    });
-    response.json({ success: true, data });
+    })
+    response.json({ success: true, data })
   } catch (error) {
-    next(error);
+    next(error)
   }
-};
+}

@@ -1,5 +1,5 @@
-import StaffDuties from '../../../../components/academics/timetable/StaffDuties';
+import StaffDuties from '../../../../components/academics/timetable/StaffDuties'
 
 export default function StaffDutiesModule() {
-  return <StaffDuties />;
+  return <StaffDuties />
 }

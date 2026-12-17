@@ -1,6 +1,10 @@
-import { supabase } from "./services/supabaseClient";
+import { supabase } from './services/supabaseClient'
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  ''
+).replace(/\/$/, '')
 
 export async function getBackendHealth(signal) {
   const response = await fetch(`${API_BASE_URL}/api/health`, { signal })
@@ -13,7 +17,10 @@ export async function getBackendHealth(signal) {
 }
 
 export async function authenticatedRequest(path, options = {}) {
-  const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+  const {
+    data: { session },
+    error: sessionError,
+  } = await supabase.auth.getSession()
   if (sessionError) {
     throw sessionError
   }
@@ -39,7 +46,9 @@ export async function authenticatedRequest(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(result?.error || result?.message || `Request failed with status ${response.status}`)
+    throw new Error(
+      result?.error || result?.message || `Request failed with status ${response.status}`,
+    )
   }
 
   return result
@@ -55,4 +64,3 @@ export function createSchool(school) {
     body: JSON.stringify(school),
   })
 }
-

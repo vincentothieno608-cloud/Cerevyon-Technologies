@@ -1,10 +1,6 @@
-// src/services/supabaseClient.js
-// CEREVYON TECHNOLOGIES - Supabase Client
-// FILE 13 - Connection ONLY. No queries here - see resultsService.js (File 14)
-// Database: Supabase ONLY - no MongoDB
-import { createClient } from '@supabase/supabase-js';
-import { authStorage } from './authStorage.js';
-export { setRememberSession, clearRememberSession } from './authStorage.js';
+import { createClient } from '@supabase/supabase-js'
+import { authStorage } from './authStorage.js'
+export { setRememberSession, clearRememberSession } from './authStorage.js'
 
 // --- CONFIG ---
 // Set these in your .env file (Vite):
@@ -14,16 +10,16 @@ export { setRememberSession, clearRememberSession } from './authStorage.js';
 // DO NOT put the service_role key in frontend code.
 // Frontend uses anon key + Row Level Security (RLS) in Supabase.
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
 
 if (!isSupabaseConfigured) {
   console.warn(
     '[CEREVYON] Missing Supabase env vars. ' +
-    'Create .env with VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. ' +
-    'Authentication and Supabase-backed features will be unavailable until configured.'
-  );
+      'Create .env with VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. ' +
+      'Authentication and Supabase-backed features will be unavailable until configured.',
+  )
 }
 
 export const supabase = createClient(
@@ -37,8 +33,8 @@ export const supabase = createClient(
       detectSessionInUrl: true,
       experimental: { passkey: true },
     },
-  }
-);
+  },
+)
 
 // --- HELPERS ---
 
@@ -47,10 +43,9 @@ export const supabase = createClient(
  * Use this to restrict: teachers only enter results for authorized classes.
  */
 export const getCurrentUser = async () => {
-  const { data, error } = await supabase.auth.getUser();
-  if (error) throw error;
-  return data?.user || null;
-};
+  const { data, error } = await supabase.auth.getUser()
+  if (error) throw error
+  return data?.user || null
+}
 
-
-export default supabase;
+export default supabase

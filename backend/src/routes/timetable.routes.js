@@ -1,14 +1,14 @@
-const r = require('express').Router();
-const c = require('../controllers/timetableController');
-const auth = require('../middleware/auth');
-const requireRole = require('../middleware/requireRole');
-r.use(auth);
-r.get('/', requireRole(['school_admin', 'teacher']), c.list);
-r.post('/', requireRole(['school_admin']), c.create);
-r.post('/:id/duplicate', requireRole(['school_admin']), c.duplicate);
-r.delete('/:id', requireRole(['school_admin']), c.remove);
-r.post('/:id/generate', requireRole(['school_admin']), c.generate);
-r.post('/:id/clear', requireRole(['school_admin']), c.clear);
-r.get('/:id/validate', requireRole(['school_admin', 'teacher']), c.validate);
-r.get('/:id/entries', requireRole(['school_admin', 'teacher']), c.getEntries);
-module.exports = r;
+const r = require('express').Router()
+const c = require('../controllers/timetable.controller')
+const auth = require('../middleware/auth')
+const requireRole = require('../middleware/requireRole')
+r.use(auth)
+r.get('/', requireRole(['school_admin', 'teacher']), c.list)
+r.post('/', requireRole(['school_admin']), c.create)
+r.post('/:id/duplicate', requireRole(['school_admin']), c.duplicate)
+r.delete('/:id', requireRole(['school_admin']), c.remove)
+r.post('/:id/generate', requireRole(['school_admin']), c.generate)
+r.post('/:id/clear', requireRole(['school_admin']), c.clear)
+r.get('/:id/validate', requireRole(['school_admin', 'teacher']), c.validate)
+r.get('/:id/entries', requireRole(['school_admin', 'teacher']), c.getEntries)
+module.exports = r

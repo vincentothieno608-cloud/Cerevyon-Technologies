@@ -1,21 +1,26 @@
-// src/components/academics/ai-learning/UploadCard.jsx
 // CEREVYON - Upload Question / Paper Card
 // Light green, responsive, react-icons ONLY.
 
-import { FiUpload, FiImage, FiFileText, FiCamera, FiTrash2 } from 'react-icons/fi';
-import { useAILearning } from '../../../context/AILearningContext';
+import { FiUpload, FiImage, FiFileText, FiCamera, FiTrash2 } from 'react-icons/fi'
+import { useAILearning } from '../../../context/AILearningContext'
 
 const UploadCard = () => {
-
   const {
-    uploadedFile, previewUrl, handleFile, resetUpload,
-    subject, setSubject, paperType, setPaperType,
-    generateMarkingScheme, loadExample, loading,
-  } = useAILearning();
+    uploadedFile,
+    previewUrl,
+    handleFile,
+    resetUpload,
+    subject,
+    setSubject,
+    paperType,
+    setPaperType,
+    generateMarkingScheme,
+    loadExample,
+    loading,
+  } = useAILearning()
 
   return (
     <div className="ai-card upload-card">
-
       <h3 className="ai-card-title">
         <FiUpload /> Upload Question / Paper
       </h3>
@@ -41,7 +46,12 @@ const UploadCard = () => {
       <div className="ai-upload-btns">
         <label className="ai-btn ai-btn-outline">
           <FiImage /> Photo
-          <input type="file" accept="image/*" hidden onChange={(e) => handleFile(e.target.files[0])} />
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => handleFile(e.target.files[0])}
+          />
         </label>
 
         <label className="ai-btn ai-btn-outline">
@@ -51,7 +61,13 @@ const UploadCard = () => {
 
         <label className="ai-btn ai-btn-outline">
           <FiCamera /> Camera
-          <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => handleFile(e.target.files[0])} />
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={(e) => handleFile(e.target.files[0])}
+          />
         </label>
       </div>
 
@@ -97,7 +113,11 @@ const UploadCard = () => {
 
       {/* Actions */}
       <div className="ai-actions">
-        <button className="ai-btn ai-btn-primary" onClick={generateMarkingScheme} disabled={loading}>
+        <button
+          className="ai-btn ai-btn-primary"
+          onClick={generateMarkingScheme}
+          disabled={loading}
+        >
           {loading ? 'Generating...' : 'Generate Marking Scheme'}
         </button>
 
@@ -105,9 +125,8 @@ const UploadCard = () => {
           Try Example
         </button>
       </div>
-
     </div>
-  );
-};
+  )
+}
 
-export default UploadCard;
+export default UploadCard

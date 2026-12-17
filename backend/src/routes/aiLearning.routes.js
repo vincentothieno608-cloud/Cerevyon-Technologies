@@ -2,27 +2,31 @@
 // CEREVYON - AI Learning Routes
 // Mount in server.js: app.use('/api/ai', aiLearningRoutes)
 
-const express = require('express');
-const router = express.Router();
+const express = require('express')
+const router = express.Router()
 
-const schoolAuth = require('../middleware/auth');
-const requireRole = require('../middleware/requireRole');
-const { validateMarkingScheme, validateTutor, validateTimetable } = require('../middleware/validateAILearning');
-const aiLearningController = require('../controllers/aiLearning.controller');
+const schoolAuth = require('../middleware/auth')
+const requireRole = require('../middleware/requireRole')
+const {
+  validateMarkingScheme,
+  validateTutor,
+  validateTimetable,
+} = require('../middleware/validateAILearning')
+const aiLearningController = require('../controllers/aiLearning.controller')
 
-router.use(schoolAuth);
-router.use(requireRole(['school_admin', 'teacher', 'parent']));
+router.use(schoolAuth)
+router.use(requireRole(['school_admin', 'teacher', 'parent']))
 
 // POST /api/ai/marking-scheme
-router.post('/marking-scheme', validateMarkingScheme, aiLearningController.markingScheme);
+router.post('/marking-scheme', validateMarkingScheme, aiLearningController.markingScheme)
 
 // POST /api/ai/tutor
-router.post('/tutor', validateTutor, aiLearningController.tutor);
+router.post('/tutor', validateTutor, aiLearningController.tutor)
 
 // POST /api/ai/timetable
-router.post('/timetable', validateTimetable, aiLearningController.timetable);
+router.post('/timetable', validateTimetable, aiLearningController.timetable)
 
 // GET /api/ai/uploads
-router.get('/uploads', aiLearningController.uploads);
+router.get('/uploads', aiLearningController.uploads)
 
-module.exports = router;
+module.exports = router

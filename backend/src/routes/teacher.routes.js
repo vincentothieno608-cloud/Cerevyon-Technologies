@@ -1,3 +1,13 @@
-const r=require('express').Router(); const c=require('../controllers/teacherController'); const auth=require('../middleware/auth'); const requireRole=require('../middleware/requireRole'); r.use(auth, requireRole(['school_admin']));
-r.get('/staff-directory',c.staffDirectory); r.get('/',c.list); r.post('/',c.create); r.put('/:id',c.update); r.delete('/:id',c.remove);
-r.get('/allocations/all',c.allocations); r.post('/allocations',c.saveAllocation); module.exports=r;
+const r = require('express').Router()
+const c = require('../controllers/teacher.controller')
+const auth = require('../middleware/auth')
+const requireRole = require('../middleware/requireRole')
+r.use(auth, requireRole(['school_admin']))
+r.get('/staff-directory', c.staffDirectory)
+r.get('/', c.list)
+r.post('/', c.create)
+r.put('/:id', c.update)
+r.delete('/:id', c.remove)
+r.get('/allocations/all', c.allocations)
+r.post('/allocations', c.saveAllocation)
+module.exports = r

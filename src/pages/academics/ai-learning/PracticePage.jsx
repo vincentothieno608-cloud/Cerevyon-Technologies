@@ -1,20 +1,17 @@
-// src/pages/academics/ai-learning/PracticePage.jsx
 // CEREVYON - Practice Page
 
-import { useState } from 'react';
-import { AILearningProvider } from '../../../context/AILearningContext';
-import QuizCard from '../../../components/academics/ai-learning/QuizCard';
-import { MOCK_QUIZ } from '../../../data/aiLearningMockData';
-import '../../../styles/ai-learning.css';
+import { useState } from 'react'
+import { AILearningProvider } from '../../../context/AILearningContext'
+import QuizCard from '../../../components/academics/ai-learning/QuizCard'
+import { MOCK_QUIZ } from '../../../data/aiLearningMockData'
+import '../../../styles/ai-learning.css'
 
 const PracticePage = () => {
-
-  const [level, setLevel] = useState('Medium');
+  const [level, setLevel] = useState('Medium')
 
   return (
     <AILearningProvider>
       <div className="ai-page">
-
         <header className="ai-header">
           <div>
             <p className="ai-breadcrumb">ACADEMICS &gt; AI LEARNING &gt; PRACTICE</p>
@@ -25,11 +22,7 @@ const PracticePage = () => {
 
         <div className="ai-difficulty">
           {['Easy', 'Medium', 'Hard'].map((d) => (
-            <button
-              key={d}
-              className={level === d ? 'active' : ''}
-              onClick={() => setLevel(d)}
-            >
+            <button key={d} className={level === d ? 'active' : ''} onClick={() => setLevel(d)}>
               {d}
             </button>
           ))}
@@ -46,7 +39,7 @@ const PracticePage = () => {
         <footer className="ai-footer">Powered by CEREVYON TECHNOLOGIES</footer>
       </div>
     </AILearningProvider>
-  );
-};
+  )
+}
 
-export default PracticePage;
+export default PracticePage
