@@ -146,10 +146,24 @@ exports.resetPassword = async ({ staffId, staffName, id }) => {
     .limit(1)
     .maybeSingle()
   if (lookupError) throw lookupError
-  if (existing?.status === 'accepted')
-    throw new Error(
-      'The School Admin has accepted this appointment; use the standard password reset flow instead.',
+  if (existing?.status === 'accepted') {
+    // Admin already set up their account - resend a password reset link
+    // instead of a new invitation.
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      school.admin_email.toLowerCase(),
+      {
+        redirectTo: `${env.FRONTEND_URL.replace(/\/$/, '')}/reset-password`,
+      },
     )
+    if (error) throw new Error(`Could not send the password reset email: ${error.message}`)
+    await team.auditAdd({
+      staff_name: staffName,
+      action: `Sent password reset email for ${school.name} School Admin to ${school.admin_email}`,
+    })
+    return {
+      message: `The School Admin has already accepted. A password reset email was sent to ${school.admin_email}.`,
+    }
+  }
   let invitationId = existing?.id
   if (existing) {
     const { error } = await supabase

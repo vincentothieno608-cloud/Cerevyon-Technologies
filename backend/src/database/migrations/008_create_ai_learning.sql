@@ -24,18 +24,22 @@ create index if not exists ai_uploads_user_id_idx on public.ai_uploads (user_id)
 
 alter table public.ai_uploads enable row level security;
 
+drop policy if exists "AI uploads owner read" on public.ai_uploads;
 create policy "AI uploads owner read"
   on public.ai_uploads for select
   using (exists (select 1 from public.schools s where s.id = ai_uploads.school_id and s.owner_id = auth.uid()));
 
+drop policy if exists "AI uploads owner insert" on public.ai_uploads;
 create policy "AI uploads owner insert"
   on public.ai_uploads for insert
   with check (exists (select 1 from public.schools s where s.id = ai_uploads.school_id and s.owner_id = auth.uid()));
 
+drop policy if exists "AI uploads owner update" on public.ai_uploads;
 create policy "AI uploads owner update"
   on public.ai_uploads for update
   using (exists (select 1 from public.schools s where s.id = ai_uploads.school_id and s.owner_id = auth.uid()));
 
+drop policy if exists "AI uploads owner delete" on public.ai_uploads;
 create policy "AI uploads owner delete"
   on public.ai_uploads for delete
   using (exists (select 1 from public.schools s where s.id = ai_uploads.school_id and s.owner_id = auth.uid()));
@@ -54,14 +58,17 @@ create index if not exists ai_chats_user_id_idx on public.ai_chats (user_id);
 
 alter table public.ai_chats enable row level security;
 
+drop policy if exists "AI chats owner read" on public.ai_chats;
 create policy "AI chats owner read"
   on public.ai_chats for select
   using (exists (select 1 from public.schools s where s.id = ai_chats.school_id and s.owner_id = auth.uid()));
 
+drop policy if exists "AI chats owner insert" on public.ai_chats;
 create policy "AI chats owner insert"
   on public.ai_chats for insert
   with check (exists (select 1 from public.schools s where s.id = ai_chats.school_id and s.owner_id = auth.uid()));
 
+drop policy if exists "AI chats owner delete" on public.ai_chats;
 create policy "AI chats owner delete"
   on public.ai_chats for delete
   using (exists (select 1 from public.schools s where s.id = ai_chats.school_id and s.owner_id = auth.uid()));
@@ -84,18 +91,22 @@ create index if not exists ai_timetables_user_id_idx on public.ai_timetables (us
 
 alter table public.ai_timetables enable row level security;
 
+drop policy if exists "AI timetables owner read" on public.ai_timetables;
 create policy "AI timetables owner read"
   on public.ai_timetables for select
   using (exists (select 1 from public.schools s where s.id = ai_timetables.school_id and s.owner_id = auth.uid()));
 
+drop policy if exists "AI timetables owner insert" on public.ai_timetables;
 create policy "AI timetables owner insert"
   on public.ai_timetables for insert
   with check (exists (select 1 from public.schools s where s.id = ai_timetables.school_id and s.owner_id = auth.uid()));
 
+drop policy if exists "AI timetables owner update" on public.ai_timetables;
 create policy "AI timetables owner update"
   on public.ai_timetables for update
   using (exists (select 1 from public.schools s where s.id = ai_timetables.school_id and s.owner_id = auth.uid()));
 
+drop policy if exists "AI timetables owner delete" on public.ai_timetables;
 create policy "AI timetables owner delete"
   on public.ai_timetables for delete
   using (exists (select 1 from public.schools s where s.id = ai_timetables.school_id and s.owner_id = auth.uid()));

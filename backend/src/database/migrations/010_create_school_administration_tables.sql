@@ -239,6 +239,24 @@ create table if not exists public.announcements (
   created_at timestamptz not null default now()
 );
 
+-- announcement_recipients below has a composite FK (announcement_id, school_id)
+-- -> announcements(id, school_id), so the unique key MUST exist before that
+-- table is created. (The guarded block further down this file remains as a
+-- no-op safety net.)
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'announcements_id_school_key'
+      and conrelid = 'public.announcements'::regclass
+  ) then
+    alter table public.announcements
+      add constraint announcements_id_school_key unique (id, school_id);
+  end if;
+end;
+$$;
+
 create table if not exists public.announcement_recipients (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null references public.schools(id) on delete cascade,

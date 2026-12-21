@@ -35,6 +35,13 @@ exports.refund = async (r, res, n) => {
     n(e)
   }
 }
+exports.confirm = async (r, res, n) => {
+  try {
+    res.json({ success: true, data: await s.confirm({ ...ctx(r), code: r.params.code }) })
+  } catch (e) {
+    n(e)
+  }
+}
 exports.reconcile = async (r, res, n) => {
   try {
     res.json({ success: true, data: await s.reconcile(ctx(r)) })

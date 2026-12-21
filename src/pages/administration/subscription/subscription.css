@@ -1,0 +1,185 @@
+/* Subscription & Plans tab (Administration) */
+.sp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.sp-card {
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.sp-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  color: #1f2a37;
+}
+.sp-plan-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--brand-600, #2e7d32);
+  margin-bottom: 6px;
+}
+.sp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: #eef2f7;
+  color: #475467;
+}
+.sp-status-ok {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+.sp-status-pending {
+  background: #fff8e1;
+  color: #b26a00;
+}
+.sp-status-bad {
+  background: #fdecea;
+  color: #c62f2f;
+}
+.sp-details {
+  margin: 14px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sp-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sp-details dt {
+  color: #667085;
+  font-size: 0.85rem;
+}
+.sp-details dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: right;
+}
+.sp-note {
+  color: #667085;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 12px 0 0;
+}
+.sp-rate {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.sp-rate-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1f2a37;
+}
+.sp-rate-note {
+  color: #667085;
+  font-size: 0.85rem;
+}
+.sp-table-wrap {
+  overflow-x: auto;
+}
+.sp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.sp-table th,
+.sp-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #eef1f5;
+}
+.sp-table th {
+  color: #667085;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sp-ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sp-ticket-form textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  resize: vertical;
+}
+.sp-ticket-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.sp-ticket-row select {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font: inherit;
+}
+.sp-ticket-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: var(--brand-600, #2e7d32);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sp-ticket-row button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.sp-ok {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  margin-bottom: 10px;
+}
+/* Payment channels list (phone / till / paybill) */
+.sp-channel {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  margin: 6px 0;
+  border: 1px solid #e3e8ef;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.sp-channel span {
+  color: #667085;
+  font-size: 0.85rem;
+}
+.sp-channel b {
+  font-size: 1rem;
+  color: #1f2a37;
+}

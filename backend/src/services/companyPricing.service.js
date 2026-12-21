@@ -21,9 +21,28 @@ exports.calculate = async (students) => {
     formula: `MAX(${MINIMUM}, ${s} x ${p.rate})`,
   }
 }
-exports.update = async ({ staffName, rate, effectiveFrom }) => {
+exports.update = async ({
+  staffName,
+  rate,
+  effectiveFrom,
+  paymentPhone,
+  paymentName,
+  paymentNote,
+  tillNumber,
+  paybillNumber,
+  paybillAccountNote,
+}) => {
   const old = await m.get()
-  const updated = await m.update({ rate: Number(rate), effectiveFrom })
+  const updated = await m.update({
+    rate: Number(rate),
+    effectiveFrom,
+    paymentPhone,
+    paymentName,
+    paymentNote,
+    tillNumber,
+    paybillNumber,
+    paybillAccountNote,
+  })
   await m.historyAdd({
     changed_by: staffName,
     old_rate: old.rate,

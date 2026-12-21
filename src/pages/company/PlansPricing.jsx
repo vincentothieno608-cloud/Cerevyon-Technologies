@@ -8,24 +8,68 @@ import PricingHistory from '../../components/company/PricingHistory'
 import PricingHowItApplies from '../../components/company/PricingHowItApplies'
 import WhoCanDoWhat from '../../components/company/WhoCanDoWhat'
 import { getPricing, updatePricing, getPricingHistory } from '../../services/pricingService'
+import { getStudentCounts } from '../../services/companyService'
 import { useAuth } from '../../context/AuthContext'
 export default function PlansPricing() {
   const { user } = useAuth()
   const staffRole = user?.companyRole || user?.role
   const isSuper = staffRole === 'Super Admin'
-  const [pricing, setPricing] = useState({ rate: 100, effectiveFrom: '2026-12-09' })
-  const [savedPricing, setSavedPricing] = useState({ rate: 100, effectiveFrom: '2026-12-09' })
+  const [pricing, setPricing] = useState({
+    rate: 100,
+    effectiveFrom: '2026-12-09',
+    paymentPhone: '',
+    paymentName: 'CEREVYON Technologies',
+    paymentNote: '',
+    tillNumber: '',
+    paybillNumber: '',
+    paybillAccountNote: '',
+  })
+  const [savedPricing, setSavedPricing] = useState({
+    rate: 100,
+    effectiveFrom: '2026-12-09',
+    paymentPhone: '',
+    paymentName: 'CEREVYON Technologies',
+    paymentNote: '',
+    tillNumber: '',
+    paybillNumber: '',
+    paybillAccountNote: '',
+  })
   const [history, setHistory] = useState([])
   const [students, setStudents] = useState(240)
+  const [liveStudents, setLiveStudents] = useState(null)
   const [plan, setPlan] = useState('Standard')
   const [msg, setMsg] = useState('')
   const [loadError, setLoadError] = useState('')
+
+  // Live platform-wide student count: grows automatically when schools
+  // register students and shrinks when students finish school (e.g. a
+  // Grade 12 learner is marked graduated). Super Admins can re-sync below.
+  const refreshLiveCount = async () => {
+    try {
+      const counts = await getStudentCounts()
+      setLiveStudents(counts?.active ?? 0)
+      setStudents(counts?.active ?? 0)
+      return counts
+    } catch {
+      return null
+    }
+  }
   useEffect(() => {
     let active = true
+    refreshLiveCount()
     getPricing()
       .then((d) => {
         if (!active) return
-        const next = { rate: d.rate, effectiveFrom: d.effective_from || '2026-12-09' }
+        const next = {
+          rate: d.rate,
+          effectiveFrom: d.effective_from || '2026-12-09',
+          paymentPhone: d.payment_phone || '',
+          paymentName: d.payment_name || 'CEREVYON Technologies',
+          paymentNote: d.payment_note || '',
+          tillNumber: d.till_number || '',
+          paybillNumber: d.paybill_number || '',
+          paybillAccountNote: d.paybill_account_note || '',
+        }
         setPricing(next)
         setSavedPricing(next)
       })
@@ -93,6 +137,8 @@ export default function PlansPricing() {
         plan={plan}
         setPlan={setPlan}
         pricing={pricing}
+        liveStudents={liveStudents}
+        onRefreshLive={refreshLiveCount}
       />
       <PricingExamples pricing={pricing} />
       <PricingPreview students={students} plan={plan} pricing={pricing} />

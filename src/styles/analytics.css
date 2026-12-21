@@ -1474,3 +1474,15 @@
     justify-content: center;
   }
 }
+
+/* Result entry load/save error banner */
+.result-entry-error {
+  margin: 8px 16px;
+  padding: 10px 14px;
+  border: 1px solid #f3b4b4;
+  border-left: 4px solid #d9534f;
+  border-radius: 6px;
+  background: #fdf1f1;
+  color: #a33a36;
+  font-size: 0.9rem;
+}

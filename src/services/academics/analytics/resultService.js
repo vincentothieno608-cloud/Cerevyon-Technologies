@@ -157,6 +157,76 @@ export const getResultEntry = async ({
 }
 
 /**
+ * fetchClassRoster({ schoolId, grade, stream, pathway })
+ * Registered students (roster) for the Result Entry grid, in learner shape
+ * with blank marks. Used by loadResultEntry() so newly registered students
+ * appear in analytics BEFORE any results exist.
+ */
+export const fetchClassRoster = async ({ schoolId, grade, stream, pathway } = {}) => {
+  let query = supabase
+    .from('students')
+    .select('id, adm_no, full_name, pathway, classes(name, grade), streams(name)')
+    .eq('school_id', schoolId)
+    .order('adm_no', { ascending: true })
+  if (pathway && pathway !== 'All') query = query.eq('pathway', pathway)
+  const { data, error } = await query
+  if (error) throw error
+  let rows = data || []
+  if (grade && grade !== 'All') rows = rows.filter((s) => String(s.classes?.grade) === String(grade))
+  if (stream && stream !== 'All') rows = rows.filter((s) => s.streams?.name === stream)
+  return rows.map((s, i) => ({
+    id: i + 1,
+    name: s.full_name,
+    adm: s.adm_no,
+    pathway: s.pathway,
+    stream: s.streams?.name || '',
+    grade: s.classes?.grade || '',
+    marks: { english: '', kiswahili: '', mathematics: '', csl: '', e1: '', e2: '', e3: '' },
+    rubrics: {
+      pe: 'Meeting Expectations',
+      ict: 'Meeting Expectations',
+      pastoral: 'Meeting Expectations',
+    },
+  }))
+}
+
+/**
+ * loadResultEntry({ schoolId, academicYear, term, classLabel, grade, stream, pathway })
+ * Roster (registered students) MERGED with saved results for the class/term.
+ * Saved marks win; roster students without saved results get blank entries;
+ * saved results for students no longer on the roster stay visible.
+ * Returns: { students, found, rosterCount, savedCount }
+ */
+export const loadResultEntry = async (params = {}) => {
+  const { schoolId, academicYear, term, classLabel, grade, stream, pathway } = params
+  const [roster, saved] = await Promise.all([
+    fetchClassRoster({ schoolId, grade, stream, pathway }),
+    getResultEntry({ schoolId, academicYear, term, classLabel, grade, stream }),
+  ])
+  const savedByAdm = new Map(saved.students.map((s) => [s.adm, s]))
+  const merged = roster.map((s) => {
+    const hit = savedByAdm.get(s.adm)
+    if (!hit) return s
+    savedByAdm.delete(s.adm)
+    return {
+      ...s,
+      name: hit.name || s.name,
+      pathway: hit.pathway || s.pathway,
+      marks: hit.marks,
+      rubrics: hit.rubrics,
+    }
+  })
+  const extras = Array.from(savedByAdm.values()).map((s, i) => ({ ...s, id: roster.length + i + 1 }))
+  const students = [...merged, ...extras]
+  return {
+    students,
+    found: students.length > 0,
+    rosterCount: roster.length,
+    savedCount: saved.students.length,
+  }
+}
+
+/**
  * saveResults({ students, meta, isFinal })
  * meta: { schoolId, school, academicYear, term, classLabel, grade, stream, assessmentType }
  * Upserts 10 rows per student. status: 'Draft' | 'Final'
@@ -227,6 +297,8 @@ export const getSubmissionStatus = async ({ schoolId, academicYear, term, classL
 
 export default {
   getResultEntry,
+  fetchClassRoster,
+  loadResultEntry,
   saveResults,
   deleteStudentResults,
   getSubmissionStatus,

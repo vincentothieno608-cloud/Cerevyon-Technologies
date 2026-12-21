@@ -15,7 +15,8 @@ const {
 const aiLearningController = require('../controllers/aiLearning.controller')
 
 router.use(schoolAuth)
-router.use(requireRole(['school_admin', 'teacher', 'parent']))
+// Students are the primary users of AI Learning; staff roles can preview it too.
+router.use(requireRole(['school_admin', 'teacher', 'parent', 'student']))
 
 // POST /api/ai/marking-scheme
 router.post('/marking-scheme', validateMarkingScheme, aiLearningController.markingScheme)

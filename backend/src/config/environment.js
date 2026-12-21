@@ -30,6 +30,18 @@ const env = {
     phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
     apiVersion: process.env.WHATSAPP_API_VERSION || 'v21.0',
   },
+  ai: {
+    provider: process.env.AI_PROVIDER || 'gemini',
+    // The .env placeholder is NOT a valid key - treat it as "not configured"
+    // so the stack stays in demo mode instead of calling with a bad key.
+    geminiKey:
+      process.env.GEMINI_API_KEY && !process.env.GEMINI_API_KEY.includes('your_gemini_key')
+        ? process.env.GEMINI_API_KEY.trim()
+        : '',
+    openaiKey: process.env.OPENAI_API_KEY || '',
+    model: process.env.AI_MODEL || 'gemini-1.5-flash',
+    maxTokens: Number(process.env.AI_MAX_TOKENS) || 3000,
+  },
 }
 
 module.exports = { ...env, env }

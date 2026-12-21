@@ -20,6 +20,9 @@ const call = async (path, opts = {}) => {
   return response?.data ?? response
 }
 export const getOverview = () => call('/overview')
+export const getStudentCounts = () => call('/overview/students')
+export const confirmMpesa = (code) =>
+  call(`/billing/mpesa/${encodeURIComponent(code)}/confirm`, { method: 'POST' })
 export const getSchools = () => call('/schools')
 export const getSchoolDetail = (id) => call(`/schools/${id}`)
 export const createSchool = (p) => call('/schools', { method: 'POST', body: JSON.stringify(p) })

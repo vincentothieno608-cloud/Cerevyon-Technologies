@@ -8,8 +8,17 @@ export const getPricing = () => call('/')
 export const updatePricing = (p) =>
   call('/', {
     method: 'PUT',
-    body: JSON.stringify({ rate: p.rate, effectiveFrom: p.effectiveFrom }),
-  }) // only rate sent, never minimum
+    body: JSON.stringify({
+      rate: p.rate,
+      effectiveFrom: p.effectiveFrom,
+      paymentPhone: p.paymentPhone ?? '',
+      paymentName: p.paymentName ?? 'CEREVYON Technologies',
+      paymentNote: p.paymentNote ?? '',
+      tillNumber: p.tillNumber ?? '',
+      paybillNumber: p.paybillNumber ?? '',
+      paybillAccountNote: p.paybillAccountNote ?? '',
+    }),
+  }) // only rate + payment info sent, never minimum
 export const getPricingHistory = () => call('/history')
 export function calculateTotal(students, rate) {
   const s = parseInt(students || 0, 10)

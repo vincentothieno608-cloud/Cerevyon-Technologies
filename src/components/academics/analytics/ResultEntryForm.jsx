@@ -1,7 +1,7 @@
 // RESTRUCTURED: CBE content UNCHANGED, ONLY table layout copied from screenshot
 // Horizontal table: Students = rows, Subjects = columns
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   FaPen,
   FaFilter,
@@ -28,6 +28,8 @@ import {
 // src/pages/academics/analytics/RankingsPage.jsx
 // src/pages/academics/analytics/ResultEntryPage.jsx
 import '../../../styles/analytics.css'
+import { useSchool } from '../../../context/academics/analytics/SchoolContext'
+import { loadResultEntry, saveResults } from '../../../services/academics/analytics/resultService'
 
 // CBE FIXED ORDER - DO NOT CHANGE
 // Rows 1-4 Core | Rows 5-7 Electives (per pathway) | Rows 8-10 Non-Examined (rubric only)
@@ -71,13 +73,6 @@ const gradeFromMarks = (marks) => {
   return 'BE2'
 }
 
-const initialStudents = [
-  { id: 1, name: '', adm: '', pathway: '', marks: {}, rubrics: {} },
-  { id: 2, name: '', adm: '', pathway: '', marks: {}, rubrics: {} },
-  { id: 3, name: '', adm: '', pathway: '', marks: {}, rubrics: {} },
-  { id: 4, name: '', adm: '', pathway: '', marks: {}, rubrics: {} },
-]
-
 export default function ResultEntryForm({ filters, onChange }) {
   const values = filters || {
     grade: '10',
@@ -91,10 +86,51 @@ export default function ResultEntryForm({ filters, onChange }) {
     academicYear: '2025 - 2026',
   }
 
-  const [students, setStudents] = useState(initialStudents)
-  const [savedStudents, setSavedStudents] = useState(initialStudents)
+  const { currentSchool } = useSchool()
+  const [students, setStudents] = useState([])
+  const [savedStudents, setSavedStudents] = useState([])
   const [search, setSearch] = useState('')
   const [savedMsg, setSavedMsg] = useState('')
+  const [errorMsg, setErrorMsg] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  // LOAD - merge registered students (roster) with any saved results.
+  // Registered students appear here even before results are entered.
+  const load = async () => {
+    if (!currentSchool?.id) return
+    setLoading(true)
+    setErrorMsg('')
+    try {
+      const { students: loaded, rosterCount, savedCount } = await loadResultEntry({
+        schoolId: currentSchool.id,
+        academicYear: values.academicYear,
+        term: values.term,
+        classLabel: values.classLabel,
+        grade: values.grade,
+        stream: values.stream,
+        pathway: values.pathwayFilter,
+      })
+      setStudents(loaded)
+      setSavedStudents(loaded)
+      setSavedMsg(
+        loaded.length
+          ? `Loaded ${loaded.length} students (${rosterCount} registered, ${savedCount} with saved results) • ${values.classLabel} • ${values.term}`
+          : `No registered students found for ${values.grade} • ${values.stream}. Register students in Administration first.`,
+      )
+    } catch (err) {
+      console.warn('Result entry load failed:', err?.message)
+      setErrorMsg(err?.message || 'Could not load students/results. Check your connection and try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Auto-load once when the school becomes available (manual Load reloads).
+  useEffect(() => {
+    if (currentSchool?.id && students.length === 0) load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSchool?.id])
 
   const handle = (key, val) => {
     if (onChange) onChange({ ...values, [key]: val })
@@ -135,7 +171,7 @@ export default function ResultEntryForm({ filters, onChange }) {
       : ['Elective 1', 'Elective 2', 'Elective 3']
 
   const handleAdd = () => {
-    const nextId = Math.max(...students.map((s) => s.id)) + 1
+    const nextId = students.length ? Math.max(...students.map((s) => s.id)) + 1 : 1
     const blank = {
       id: nextId,
       name: '',
@@ -156,14 +192,39 @@ export default function ResultEntryForm({ filters, onChange }) {
     setStudents(savedStudents)
     setSavedMsg('')
   }
-  const handleSave = () => {
-    setSavedStudents(students)
-    setSavedMsg('Results saved successfully')
+  const persist = async (isFinal) => {
+    if (!currentSchool?.id) {
+      setErrorMsg('No school is linked to your account. Reload after login and try again.')
+      return
+    }
+    setSaving(true)
+    setErrorMsg('')
+    try {
+      await saveResults({
+        students,
+        meta: {
+          schoolId: currentSchool.id,
+          school: currentSchool.name,
+          academicYear: values.academicYear,
+          term: values.term,
+          classLabel: values.classLabel,
+          grade: values.grade,
+          stream: values.stream,
+          assessmentType: values.assessmentType,
+        },
+        isFinal,
+      })
+      setSavedStudents(students)
+      setSavedMsg(isFinal ? 'Results submitted successfully - Final' : 'Results saved successfully')
+    } catch (err) {
+      console.warn('Result entry save failed:', err?.message)
+      setErrorMsg(err?.message || 'Save failed. Check your connection and try again.')
+    } finally {
+      setSaving(false)
+    }
   }
-  const handleSubmit = () => {
-    setSavedStudents(students)
-    setSavedMsg('Results submitted successfully - Final')
-  }
+  const handleSave = () => persist(false)
+  const handleSubmit = () => persist(true)
 
   return (
     <div className="result-entry-page">
@@ -328,6 +389,9 @@ export default function ResultEntryForm({ filters, onChange }) {
           </div>
         </div>
         <div className="table-controls-right">
+          <button className="btn-outline" type="button" onClick={load} disabled={loading}>
+            <FaUsers /> {loading ? 'Loading…' : 'Load Students'}
+          </button>
           <button className="btn-outline" type="button">
             <FaDownload /> Import
           </button>
@@ -339,6 +403,7 @@ export default function ResultEntryForm({ filters, onChange }) {
           </button>
         </div>
       </div>
+      {errorMsg ? <div className="result-entry-error">{errorMsg}</div> : null}
 
       {/* HORIZONTAL CBE TABLE - students = rows, subjects = columns */}
       <div className="table-wrap">
@@ -483,10 +548,10 @@ export default function ResultEntryForm({ filters, onChange }) {
         <button className="btn-outline" type="button" onClick={handleReset}>
           <FaUndo /> Reset
         </button>
-        <button className="btn-outline" type="button" onClick={handleSave}>
-          <FaSave /> Save Results
+        <button className="btn-outline" type="button" onClick={handleSave} disabled={saving}>
+          <FaSave /> {saving ? 'Saving…' : 'Save Results'}
         </button>
-        <button className="btn-primary" type="button" onClick={handleSubmit}>
+        <button className="btn-primary" type="button" onClick={handleSubmit} disabled={saving}>
           <FaCheck /> Submit Final
         </button>
       </div>

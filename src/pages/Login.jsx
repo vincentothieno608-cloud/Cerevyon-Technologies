@@ -10,7 +10,7 @@ import { verifyCompanyGate } from '../services/companyService'
 import './Auth.css'
 
 export default function Login() {
-  const { login, loginWithPasskey } = useAuth()
+  const { login, loginWithPasskey, refreshProfile } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const requestedFrom = location.state?.from
@@ -32,8 +32,17 @@ export default function Login() {
 
   async function getPostLoginPath(authUser) {
     if (from !== '/dashboard') return from
+    // Pre-registered board members / non-teaching staff and phone-matched
+    // teachers resolve to their portal on login. Fails soft for accounts
+    // with no pre-registration.
+    const portal = await authService.resolvePortalAccess().catch(() => null)
+    await refreshProfile().catch(() => null)
     const profile = await authService.getProfile(authUser.id)
-    if (profile?.role === 'teacher' || profile?.role === 'parent') return '/registration'
+    if (profile?.role === 'board_member') return '/board'
+    if (profile?.role === 'non_teaching') return '/staff-portal'
+    if (portal === 'teacher') return '/dashboard'
+    if (profile?.role === 'teacher') return '/registration'
+    if (profile?.role === 'parent') return '/registration'
     if (profile?.role === 'school_admin') return '/school-admin/requests'
     return from
   }
@@ -202,6 +211,11 @@ export default function Login() {
         <button className="auth-passkey" type="button" onClick={handlePasskey} disabled={loading}>
           <FiKey /> {loading ? 'Waiting for passkey...' : 'Sign in with a passkey'}
         </button>
+
+        <p className="auth-hint" style={{ textAlign: 'center', marginBottom: 12 }}>
+          Parents &amp; teachers: sign up with your phone number and school code — we&apos;ll direct
+          you to your school portal.
+        </p>
 
         <p className="auth-footer">
           Don&apos;t have an account?{' '}

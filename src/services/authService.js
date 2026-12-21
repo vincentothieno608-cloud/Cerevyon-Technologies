@@ -40,7 +40,9 @@ export function normalizeAuthError(error, fallback) {
     return confirmationError
   }
   if (/user already registered|already been registered/i.test(message))
-    return new Error('An account with this email already exists.')
+    return new Error(
+      'An account with this email already exists. If you were invited to a school, sign in with your password instead of signing up (use Forgot Password if you do not remember it).',
+    )
   if (/password.*weak|password.*characters/i.test(message))
     return new Error('Use a stronger password with at least 6 characters.')
   if (/rate limit|too many requests/i.test(message))
@@ -199,6 +201,19 @@ export async function getProfile(userId) {
     .maybeSingle()
   if (error) throw normalizeAuthError(error, 'Unable to load your profile.')
   return data
+}
+
+/**
+ * Phase 2 portals: match the signed-in email against pre-registered board
+ * members / non-teaching staff and assign the portal role when matched.
+ * Returns 'board_member' | 'non_teaching' | null. Fails soft — callers must
+ * treat errors as "no portal".
+ */
+export async function resolvePortalAccess() {
+  ensureConfigured()
+  const { data, error } = await supabase.rpc('resolve_portal_access')
+  if (error) return null
+  return data || null
 }
 
 export async function getCurrentSession() {

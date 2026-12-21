@@ -1,0 +1,515 @@
+/* announcements.css — in-app communication system (Phase 1)
+   Shared by AnnouncementsFeed (parents/staff) and the admin communication pages. */
+
+/* ------------------------------------------------------------------ */
+/* Feed (parent dashboard / teacher dashboard)                        */
+/* ------------------------------------------------------------------ */
+.ann-feed {
+  margin: 16px 0;
+  text-align: left;
+}
+.ann-feed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ann-feed-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.15rem;
+}
+.ann-unread-badge {
+  background: #dc2626;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  padding: 2px 9px;
+  font-weight: 600;
+}
+.ann-refresh {
+  background: none;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.ann-refresh:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ann-error {
+  color: #b91c1c;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ann-empty {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+.ann-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ann-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+.ann-card.ann-unread {
+  border-color: var(--brand-600, #16a34a);
+  box-shadow: 0 0 0 1px var(--brand-600, #16a34a);
+}
+.ann-card-main {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 12px 14px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.ann-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ann-new-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #dc2626;
+  display: inline-block;
+}
+.ann-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: #f3f4f6;
+  color: #374151;
+}
+.ann-chip-emergency {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.ann-chip-events {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+.ann-chip-academic {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.ann-chip-meeting {
+  background: #fef3c7;
+  color: #b45309;
+}
+.ann-title {
+  display: block;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+.ann-preview {
+  display: block;
+  color: #4b5563;
+  font-size: 0.88rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.ann-date {
+  display: block;
+  color: #9ca3af;
+  font-size: 0.75rem;
+  margin-top: 6px;
+}
+.ann-read {
+  border-top: 1px solid #f3f4f6;
+  padding: 12px 14px;
+  background: #fafafa;
+}
+.ann-message {
+  white-space: pre-wrap;
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.ann-attachments h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+  margin: 0 0 6px;
+}
+.ann-attachments ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ann-file {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--brand-700, #15803d);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.ann-file small {
+  color: #9ca3af;
+  font-weight: 400;
+}
+.ann-file:hover {
+  border-color: var(--brand-600, #16a34a);
+}
+.ann-file-disabled {
+  color: #9ca3af;
+}
+
+/* ------------------------------------------------------------------ */
+/* Admin composer                                                      */
+/* ------------------------------------------------------------------ */
+.ann-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 16px 0;
+}
+.ann-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ann-field > label,
+.ann-group-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #374151;
+}
+.ann-field input[type='text'],
+.ann-field input[type='datetime-local'],
+.ann-field select,
+.ann-field textarea {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ann-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+.ann-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.ann-check input {
+  margin: 0;
+}
+.ann-check.checked {
+  border-color: var(--brand-600, #16a34a);
+  background: #f0fdf4;
+}
+.ann-classes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid #f3f4f6;
+  border-radius: 8px;
+  padding: 8px;
+}
+.ann-reach {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  color: #166534;
+}
+.ann-reach.warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+.ann-files-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ann-files-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.88rem;
+  background: #fff;
+}
+.ann-files-list .ann-remove {
+  background: none;
+  border: 0;
+  color: #b91c1c;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.ann-matched li {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+.ann-queue li {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+.ann-queue select {
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 0.82rem;
+  max-width: 220px;
+}
+.ann-hint {
+  color: #6b7280;
+  font-size: 0.8rem;
+  margin: 0;
+}
+.ann-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ann-timing {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ann-timing label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ */
+/* Admin history                                                       */
+/* ------------------------------------------------------------------ */
+.ann-history-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+.ann-history-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ann-status {
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.ann-status-draft {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+.ann-status-scheduled {
+  background: #fef3c7;
+  color: #b45309;
+}
+.ann-status-published {
+  background: #dcfce7;
+  color: #15803d;
+}
+.ann-status-archived {
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+.ann-status-whatsapp {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+.ann-stats {
+  color: #6b7280;
+  font-size: 0.82rem;
+  margin: 6px 0;
+}
+.ann-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ann-history-actions button {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.ann-history-actions button.primary {
+  background: var(--brand-600, #16a34a);
+  border-color: var(--brand-600, #16a34a);
+  color: #fff;
+  font-weight: 600;
+}
+.ann-history-actions button.danger {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+/* ------------------------------------------------------------------ */
+/* Notification permission prompt                                      */
+/* ------------------------------------------------------------------ */
+.ann-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  text-align: left;
+}
+.ann-prompt-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #166534;
+}
+.ann-prompt-copy p {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: #3f6212;
+}
+.ann-prompt-actions {
+  display: flex;
+  gap: 8px;
+}
+.ann-prompt-actions button {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.ann-prompt-actions button.btn-primary {
+  background: var(--brand-600, #16a34a);
+  border-color: var(--brand-600, #16a34a);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* Board Portal reports (Phase 4)                                      */
+/* ------------------------------------------------------------------ */
+.board-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+.board-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.board-card strong {
+  font-size: 1.15rem;
+  color: #111827;
+  line-height: 1.3;
+}
+.board-card span {
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+.board-subhead {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+  margin: 16px 0 6px;
+}
+.board-scroll {
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+.board-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.board-table th,
+.board-table td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid #f3f4f6;
+}
+.board-table th {
+  position: sticky;
+  top: 0;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.board-table tr:last-child td {
+  border-bottom: 0;
+}

@@ -24,11 +24,14 @@ import UploadQuestionPage from './pages/academics/ai-learning/UploadQuestionPage
 import PracticePage from './pages/academics/ai-learning/PracticePage'
 import StudyPlanPage from './pages/academics/ai-learning/StudyPlanPage'
 import AnalyticsPage from './pages/academics/analytics/AnalyticsPage'
+import BrainAssistant from './components/BrainAssistant'
 import { AnalyticsProvider } from './context/academics/analytics/AnalyticsContext'
 import { RubricProvider } from './context/academics/analytics/RubricContext'
 import { SchoolProvider } from './context/academics/analytics/SchoolContext'
 import AdminDashboard from './pages/administration/AdminDashboard'
 import AcademicDashboard from './pages/academics/AcademicDashboard'
+import BoardPortal from './pages/BoardPortal'
+import NonTeachingPortal from './pages/NonTeachingPortal'
 import CompanyLayout from './layouts/CompanyLayout'
 import Overview from './pages/company/Overview'
 import Schools from './pages/company/Schools'
@@ -299,6 +302,22 @@ export default function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route
+                      path="/board"
+                      element={
+                        <ProtectedRoute allowedRoles={['board_member']}>
+                          <BoardPortal />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/staff-portal"
+                      element={
+                        <ProtectedRoute allowedRoles={['non_teaching']}>
+                          <NonTeachingPortal />
+                        </ProtectedRoute>
+                      }
+                    />
                     <Route path="/school-admin/invitation" element={<SchoolAdminInvitation />} />
                     <Route
                       path="/school-admin/requests"
@@ -421,6 +440,7 @@ export default function App() {
                     />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
+                  <BrainAssistant />
                 </BrowserRouter>
               </AnalyticsProvider>
             </RubricProvider>

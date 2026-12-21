@@ -14,9 +14,12 @@ const UploadCard = () => {
     setSubject,
     paperType,
     setPaperType,
+    questionText,
+    setQuestionText,
     generateMarkingScheme,
     loadExample,
     loading,
+    error,
   } = useAILearning()
 
   return (
@@ -110,6 +113,20 @@ const UploadCard = () => {
           </select>
         </div>
       </div>
+
+      {/* Question text - the AI marks what you type here */}
+      <div className="ai-field">
+        <label>Question / Paper Text (what the AI will mark)</label>
+        <textarea
+          className="ai-question-input"
+          value={questionText}
+          onChange={(e) => setQuestionText(e.target.value)}
+          rows={4}
+          placeholder="Type or paste the question, e.g. Calculate the number of moles in 8g of NaOH..."
+        />
+      </div>
+
+      {error && <p className="ai-muted" style={{ color: 'var(--warning-700, #b45309)' }}>{error}</p>}
 
       {/* Actions */}
       <div className="ai-actions">

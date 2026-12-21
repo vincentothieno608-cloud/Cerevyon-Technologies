@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { AILearningProvider } from '../../../context/AILearningContext'
 import QuizCard from '../../../components/academics/ai-learning/QuizCard'
 import { MOCK_QUIZ } from '../../../data/aiLearningMockData'
+import { AI_BRAND } from '../../../utils/aiBrand'
 import '../../../styles/ai-learning.css'
 
 const PracticePage = () => {
@@ -15,7 +16,7 @@ const PracticePage = () => {
         <header className="ai-header">
           <div>
             <p className="ai-breadcrumb">ACADEMICS &gt; AI LEARNING &gt; PRACTICE</p>
-            <h1>Practice Zone</h1>
+            <h1>Practice Zone - {AI_BRAND}</h1>
             <p>Practice by subject and difficulty. AI picks questions from your weak topics.</p>
           </div>
         </header>

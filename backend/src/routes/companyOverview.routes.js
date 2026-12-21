@@ -7,4 +7,5 @@ const c = require('../controllers/companyOverview.controller')
 r.use(auth)
 r.use(user)
 r.get('/', role(['Support', 'Technical', 'Finance', 'Super Admin']), c.get)
+r.get('/students', role(['Support', 'Technical', 'Finance', 'Super Admin']), c.studentCounts)
 module.exports = r

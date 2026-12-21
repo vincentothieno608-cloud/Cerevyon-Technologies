@@ -7,6 +7,7 @@ const administrationRoutes = require('./routes/administration.routes')
 const adminSuccessionRoutes = require('./routes/adminSuccession.routes')
 const analyticsRoutes = require('./routes/analytics.routes')
 const aiLearningRoutes = require('./routes/aiLearning.routes')
+const brainAssistantRoutes = require('./routes/brainAssistant.routes')
 const communicationRoutes = require('./routes/communication.routes')
 const staffAuthRoutes = require('./routes/staffAuth.routes')
 const companyOverviewRoutes = require('./routes/companyOverview.routes')
@@ -26,6 +27,7 @@ const classRoutes = require('./routes/class.routes')
 const teacherRoutes = require('./routes/teacher.routes')
 const constraintRoutes = require('./routes/constraint.routes')
 const dutyRoutes = require('./routes/duty.routes')
+const { startScheduledAnnouncementJob } = require('./jobs/scheduledAnnouncements')
 const { errorHandler, notFound } = require('./middleware/errorMiddleware')
 
 const app = express()
@@ -46,6 +48,7 @@ app.use('/api/admin', administrationRoutes)
 app.use('/api/analytics', analyticsRoutes)
 app.use('/api/ai', aiLearningRoutes)
 app.use('/api/ai-learning', aiLearningRoutes)
+app.use('/api/brain', brainAssistantRoutes)
 app.use('/api/communication', communicationRoutes)
 app.use('/api/staff-auth', staffAuthRoutes)
 app.use('/api/company/overview', companyOverviewRoutes)
@@ -73,6 +76,8 @@ if (require.main === module) {
   app.listen(env.PORT, () => {
     console.log(`Backend listening on port ${env.PORT}`)
   })
+  // Phase 3: publish due scheduled announcements + send their push.
+  startScheduledAnnouncementJob()
 }
 
 module.exports = app

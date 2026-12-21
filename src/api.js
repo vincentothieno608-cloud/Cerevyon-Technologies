@@ -31,6 +31,20 @@ export async function authenticatedRequest(path, options = {}) {
   const headers = new Headers(options.headers)
   headers.set('Authorization', `Bearer ${session.access_token}`)
 
+  // Multi-school accounts: tell the backend which school this request works
+  // in (the school chosen in the app; key mirrors SchoolContext's SCHOOL_KEY).
+  // The backend validates it against ownership/approved memberships, so a
+  // stale or foreign school id is rejected - schools never mix.
+  try {
+    const storedSchool = window.localStorage.getItem('cerevyon-current-school-v1')
+    const schoolId = storedSchool ? JSON.parse(storedSchool)?.id : null
+    if (schoolId && !headers.has('x-school-id')) {
+      headers.set('x-school-id', schoolId)
+    }
+  } catch {
+    // storage unavailable - backend falls back to its own school resolution
+  }
+
   if (options.body && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json')
   }

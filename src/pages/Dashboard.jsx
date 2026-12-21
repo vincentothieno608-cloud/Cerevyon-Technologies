@@ -8,6 +8,10 @@ import { useAuth } from '../context/AuthContext'
 import * as authService from '../services/authService'
 import ParentDashboard from './ParentDashboard'
 import { TeacherAdministratorInvitations } from './administration/settings/AdministratorSuccession'
+import AnnouncementsFeed from '../components/AnnouncementsFeed'
+import NotificationPrompt from '../components/NotificationPrompt'
+import BoardPortal from './BoardPortal'
+import NonTeachingPortal from './NonTeachingPortal'
 import './Dashboard.css'
 
 const ALL_FEATURES = [
@@ -95,6 +99,8 @@ export default function Dashboard() {
   }
 
   if (role === 'parent' || role === 'student') return <ParentDashboard />
+  if (role === 'board_member') return <BoardPortal />
+  if (role === 'non_teaching') return <NonTeachingPortal />
 
   return (
     <div className="dash">
@@ -157,7 +163,13 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {role === 'teacher' && <TeacherAdministratorInvitations />}
+        {role === 'teacher' && (
+          <>
+            <NotificationPrompt />
+            <AnnouncementsFeed title="School announcements" />
+            <TeacherAdministratorInvitations />
+          </>
+        )}
 
         {['school_admin', 'admin', 'Major Admin', 'principal', 'deputy'].includes(role) && (
           <section className="dash-security" aria-label="School verification">

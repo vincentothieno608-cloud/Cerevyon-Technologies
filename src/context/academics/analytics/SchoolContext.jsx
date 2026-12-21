@@ -1,18 +1,20 @@
-// RULE: School is set ONCE at registration by Major Admin (Administration).
-// It belongs to the ACCOUNT, not to the teacher.
-// Every user in that school sees the SAME default school. Teachers do NOT select school.
-// Only Major Admin can change it - via setSchoolForAdmin() in Administration.
-// Icons: none needed - context only
+// RULE: An account may belong to MORE THAN ONE school — a parent can have
+// children at several schools, and staff can be registered at more than one.
+// Every school's data stays isolated (database RLS enforces this per row).
+// When an account can reach multiple schools, the user picks the school they
+// want to work in — by name or by SCHOOL CODE — and that choice scopes all
+// school-dependent features. Single-school accounts are selected automatically.
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../AuthContext'
 import { supabase } from '../../../services/supabaseClient'
+import SchoolPicker from '../../../components/SchoolPicker'
 
 const SchoolContext = createContext(null)
 
-// Storage: school is tied to the logged-in account, not to a dropdown choice
+// Storage: the working school is tied to the logged-in account.
 const SCHOOL_KEY = 'cerevyon-current-school-v1'
 
-// Fallback if no school has been registered yet (dev / first run)
+// Fallback if no school has been selected yet (dev / first run / not linked)
 const FALLBACK_SCHOOL = {
   id: null,
   name: '',
@@ -25,6 +27,8 @@ const FALLBACK_SCHOOL = {
   badge: '', // URL to school badge / logo
   isRegistered: false,
 }
+
+const SCHOOL_FIELDS = 'id, name, code, county, motto, badge_url'
 
 const loadStoredSchool = () => {
   try {
@@ -45,12 +49,18 @@ export function SchoolProvider({ children, initialSchool }) {
   const { user, loading: authLoading } = useAuth()
   // initialSchool: passed from App.jsx after login / registration.
   // If provided, it WINS over localStorage - because login knows the account's school.
+  const [schools, setSchools] = useState([])
+  const [schoolsLoaded, setSchoolsLoaded] = useState(false)
   const [currentSchool, setCurrentSchoolState] = useState(() => {
     if (initialSchool) return { ...FALLBACK_SCHOOL, ...initialSchool, isRegistered: true }
     return loadStoredSchool()
   })
   const [schoolError, setSchoolError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
+  // Load every school this account may access. Row Level Security scopes each
+  // query to the signed-in user automatically: owned schools, approved
+  // memberships (teacher/parent/admin) and parent-to-school links.
   useEffect(() => {
     let active = true
     if (authLoading)
@@ -58,65 +68,106 @@ export function SchoolProvider({ children, initialSchool }) {
         active = false
       }
     if (!user?.id) {
-      setCurrentSchoolState(FALLBACK_SCHOOL)
-      setSchoolError('')
+      setSchools([])
+      setSchoolsLoaded(false)
       return () => {
         active = false
       }
     }
+    async function loadSchools() {
+      try {
+        const [ownedRes, memberRes, parentRes] = await Promise.all([
+          supabase.from('schools').select(SCHOOL_FIELDS).eq('owner_id', user.id),
+          supabase
+            .from('school_memberships')
+            .select(`school_id, schools(${SCHOOL_FIELDS})`)
+            .eq('user_id', user.id)
+            .eq('status', 'approved'),
+          supabase
+            .from('parent_user_accounts')
+            .select(`school_id, schools(${SCHOOL_FIELDS})`)
+            .eq('user_id', user.id),
+        ])
+        if (!active) return
+        const firstError = ownedRes.error || memberRes.error || parentRes.error
+        if (firstError) throw firstError
 
-    async function loadSchool() {
-      const schoolFields = 'id, name, code, county, motto, badge_url'
-      const { data: ownedSchool, error: ownerError } = await supabase
-        .from('schools')
-        .select(schoolFields)
-        .eq('owner_id', user.id)
-        .maybeSingle()
-      if (ownerError) throw ownerError
+        const merged = new Map()
+        ;(ownedRes.data || []).forEach((s) => merged.set(s.id, s))
+        ;(memberRes.data || []).forEach((m) => {
+          if (m.schools) merged.set(m.schools.id, m.schools)
+        })
+        ;(parentRes.data || []).forEach((p) => {
+          if (p.schools) merged.set(p.schools.id, p.schools)
+        })
+        const list = Array.from(merged.values())
+        setSchools(list)
+        setSchoolsLoaded(true)
 
-      let school = ownedSchool
-      if (!school) {
-        const { data: memberships, error: membershipError } = await supabase
-          .from('school_memberships')
-          .select(`school_id, schools(${schoolFields})`)
-          .eq('user_id', user.id)
-          .eq('status', 'approved')
-          .order('created_at', { ascending: true })
-          .limit(2)
-        if (membershipError) throw membershipError
-        const linkedSchools = (memberships || [])
-          .map((membership) => membership.schools)
-          .filter(Boolean)
-        school = linkedSchools.length === 1 ? linkedSchools[0] : null
+        // Selection rules:
+        //  1. keep the current/persisted school if it is still accessible;
+        //  2. otherwise honour initialSchool (login knows the account school);
+        //  3. otherwise auto-select when there is exactly ONE school;
+        //  4. otherwise require an explicit choice (picker, by name or code).
+        setCurrentSchoolState((prev) => {
+          if (prev?.id && list.some((s) => s.id === prev.id)) return prev
+          if (initialSchool && list.some((s) => s.id === initialSchool.id)) {
+            return { ...FALLBACK_SCHOOL, ...initialSchool, isRegistered: true }
+          }
+          if (list.length === 1) {
+            return { ...FALLBACK_SCHOOL, ...list[0], isRegistered: true }
+          }
+          return FALLBACK_SCHOOL
+        })
+      } catch (loadError) {
+        if (!active) return
+        console.error('Unable to load the account schools.', loadError)
+        setSchoolError(
+          'Unable to load your approved school(s). Please retry after your school link is approved.',
+        )
       }
-
-      if (!active) return
-      setSchoolError('')
-      setCurrentSchoolState(
-        school ? { ...FALLBACK_SCHOOL, ...school, isRegistered: true } : FALLBACK_SCHOOL,
-      )
     }
-
-    loadSchool().catch((loadError) => {
-      if (!active) return
-      console.error('Unable to load the account school.', loadError)
-      setSchoolError(
-        'Unable to load your approved school. Please retry after your school link is approved.',
-      )
-      setCurrentSchoolState(FALLBACK_SCHOOL)
-    })
-
+    loadSchools()
     return () => {
       active = false
     }
-  }, [authLoading, user?.id])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, user?.id, reloadKey])
 
-  // Persist - so teacher leaves, new teacher logs into SAME account, SAME school shows
+  // True when the account reaches >1 school and no working school is chosen.
+  const needsSchoolSelection = !!(
+    user?.id &&
+    schoolsLoaded &&
+    schools.length > 1 &&
+    !currentSchool.id
+  )
+
+  // Persist the working school (only a real selection) so it survives reloads.
   useEffect(() => {
     try {
-      localStorage.setItem(SCHOOL_KEY, JSON.stringify(currentSchool))
+      if (currentSchool?.id) {
+        localStorage.setItem(SCHOOL_KEY, JSON.stringify(currentSchool))
+      }
     } catch {}
   }, [currentSchool])
+
+  /**
+   * Select the working school by school id OR school code (case-insensitive).
+   * Used by the multi-school picker. Returns true when a school matched.
+   */
+  const selectSchool = (value) => {
+    const needle = String(value || '').trim().toLowerCase()
+    if (!needle) return false
+    const school = schools.find(
+      (s) => s.id === value || String(s.code || '').toLowerCase() === needle,
+    )
+    if (!school) return false
+    setCurrentSchoolState({ ...FALLBACK_SCHOOL, ...school, isRegistered: true })
+    return true
+  }
+
+  /** Re-run the school discovery (e.g. after a new link was approved). */
+  const refreshSchools = () => setReloadKey((key) => key + 1)
 
   /**
    * FOR MAJOR ADMIN ONLY - called from Administration, NOT from Analytics.
@@ -144,10 +195,13 @@ export function SchoolProvider({ children, initialSchool }) {
     setCurrentSchoolState({ ...FALLBACK_SCHOOL, ...school, isRegistered: true })
   }
 
-  // Teachers use this - READ ONLY. No dropdown, no selection.
   const value = useMemo(
     () => ({
       currentSchool,
+      schools,
+      needsSchoolSelection,
+      selectSchool,
+      refreshSchools,
       schoolError,
       // Aliases used by pages:
       school: currentSchool,
@@ -159,10 +213,17 @@ export function SchoolProvider({ children, initialSchool }) {
       setSchoolFromAccount,
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }),
-    [currentSchool],
+    [currentSchool, schools, needsSchoolSelection],
   )
 
-  return <SchoolContext.Provider value={value}>{children}</SchoolContext.Provider>
+  return (
+    <SchoolContext.Provider value={value}>
+      {children}
+      {needsSchoolSelection ? (
+        <SchoolPicker schools={schools} onSelect={selectSchool} />
+      ) : null}
+    </SchoolContext.Provider>
+  )
 }
 
 export function useSchool() {

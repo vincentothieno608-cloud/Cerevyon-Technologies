@@ -23,7 +23,9 @@ export default function StaffManagement() {
   const [formError, setFormError] = useState('')
   const [form, setForm] = useState({
     full_name: '',
+    category: 'teaching',
     role: 'Teacher',
+    job_title: '',
     phone: '',
     email: '',
     subject_ids: [],
@@ -50,7 +52,7 @@ export default function StaffManagement() {
   const submitStaff = async (e) => {
     e.preventDefault()
     setFormError('')
-    if (form.role === 'Teacher' && !form.subject_ids.length) {
+    if (form.category === 'teaching' && form.role === 'Teacher' && !form.subject_ids.length) {
       setFormError('A teacher must have at least one subject')
       return
     }
@@ -192,13 +194,32 @@ export default function StaffManagement() {
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
             />
-            <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-              <option>Teacher</option>
-              <option>Deputy</option>
-              <option>Principal</option>
-              <option>Bursar</option>
-              <option>Librarian</option>
+            <select
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+            >
+              <option value="teaching">Teaching staff</option>
+              <option value="non-teaching">Non-teaching staff</option>
             </select>
+            {form.category === 'teaching' ? (
+              <select
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+              >
+                <option>Teacher</option>
+                <option>Deputy</option>
+                <option>Principal</option>
+                <option>Bursar</option>
+                <option>Librarian</option>
+              </select>
+            ) : (
+              <input
+                required
+                placeholder="Job title / area of work (e.g. Driver, Cook, Security)"
+                value={form.job_title}
+                onChange={(e) => setForm({ ...form, job_title: e.target.value })}
+              />
+            )}
             <input
               required
               placeholder="Phone"
@@ -206,27 +227,31 @@ export default function StaffManagement() {
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
             />
             <input
-              placeholder="Email"
+              placeholder="Email (needed for their staff portal login)"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
-            <label>Subject(s) — Teacher must have at least 1</label>
-            <select
-              multiple
-              value={form.subject_ids}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  subject_ids: Array.from(e.target.selectedOptions, (o) => o.value),
-                })
-              }
-            >
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+            {form.category === 'teaching' && (
+              <>
+                <label>Subject(s) — Teacher must have at least 1</label>
+                <select
+                  multiple
+                  value={form.subject_ids}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      subject_ids: Array.from(e.target.selectedOptions, (o) => o.value),
+                    })
+                  }
+                >
+                  {subjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
             <div className="modal-actions">
               <button type="button" onClick={() => setShowForm(false)}>
                 Cancel

@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { getMpesaTransactions, refundMpesa, sendMpesaStk } from '../../services/companyService'
+import {
+  getMpesaTransactions,
+  refundMpesa,
+  sendMpesaStk,
+  confirmMpesa,
+} from '../../services/companyService'
+import { getPricing } from '../../services/pricingService'
 
 export default function MpesaSection({ refreshKey = 0 }) {
   const [transactions, setTransactions] = useState([])
+  const [paymentInfo, setPaymentInfo] = useState(null)
   const [phone, setPhone] = useState('')
   const [amount, setAmount] = useState('')
   const [reference, setReference] = useState('')
@@ -22,6 +29,13 @@ export default function MpesaSection({ refreshKey = 0 }) {
   useEffect(() => {
     load()
   }, [refreshKey])
+
+  useEffect(() => {
+    // Real payment instructions configured by the Super Admin (no demo values).
+    getPricing()
+      .then(setPaymentInfo)
+      .catch(() => setPaymentInfo(null))
+  }, [])
 
   const sendStk = async () => {
     setError('')
@@ -57,6 +71,22 @@ export default function MpesaSection({ refreshKey = 0 }) {
       await load()
     } catch (requestError) {
       setError(requestError.message || 'Could not refund this transaction.')
+    }
+  }
+
+  // Confirm a phone-reported (Manual) payment: marks it Confirmed and
+  // activates the school's subscription for one term.
+  const confirm = async (transaction) => {
+    setError('')
+    setMessage('')
+    try {
+      await confirmMpesa(transaction.code)
+      setMessage(
+        `M-Pesa ${transaction.code} confirmed - the school's subscription is now active for one term.`,
+      )
+      await load()
+    } catch (requestError) {
+      setError(requestError.message || 'Could not confirm this transaction.')
     }
   }
 
@@ -131,7 +161,27 @@ export default function MpesaSection({ refreshKey = 0 }) {
           {error}
         </p>
       )}
-      <p className="muted">Paybill 400200 • Account = School Code • Till 123456</p>
+      {(() => {
+        const channels = []
+        if (paymentInfo?.payment_phone) channels.push(`Phone: ${paymentInfo.payment_phone}`)
+        if (paymentInfo?.till_number) channels.push(`Till: ${paymentInfo.till_number}`)
+        if (paymentInfo?.paybill_number)
+          channels.push(
+            `Paybill: ${paymentInfo.paybill_number}` +
+              (paymentInfo.paybill_account_note ? ` (${paymentInfo.paybill_account_note})` : ''),
+          )
+        return channels.length ? (
+          <p className="muted">
+            {paymentInfo?.payment_name || 'CEREVYON Technologies'} accepts:{' '}
+            <b>{channels.join(' • ')}</b>
+            {paymentInfo?.payment_note ? ` — ${paymentInfo.payment_note}` : ''}
+          </p>
+        ) : (
+          <p className="muted">
+            No payment channels configured yet — set phone/till/paybill in Pricing Settings.
+          </p>
+        )
+      })()}
 
       <h3 style={{ marginTop: 14 }}>All transactions</h3>
       <input
@@ -165,6 +215,11 @@ export default function MpesaSection({ refreshKey = 0 }) {
                 <td>KES {Number(transaction.amount || 0).toLocaleString()}</td>
                 <td>{transaction.status}</td>
                 <td>
+                  {transaction.status === 'Pending' && (
+                    <button className="btn small" onClick={() => confirm(transaction)}>
+                      Confirm payment
+                    </button>
+                  )}
                   {transaction.status === 'Confirmed' && (
                     <button className="btn ghost small" onClick={() => refund(transaction)}>
                       Mark refunded

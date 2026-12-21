@@ -1,0 +1,178 @@
+/* CEREVYON AI floating assistant widget */
+.brain-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 900;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  color: #fff;
+  font-size: 1.3rem;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(27, 94, 32, 0.4);
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease;
+}
+.brain-fab:hover {
+  transform: scale(1.08);
+}
+
+.brain-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 950;
+  width: min(380px, calc(100vw - 24px));
+  height: min(560px, calc(100dvh - 36px));
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.3);
+  overflow: hidden;
+}
+
+.brain-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  color: #fff;
+}
+.brain-header h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+}
+.brain-header-sub {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+.brain-header button {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.brain-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f8faf8;
+}
+.brain-message {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 92%;
+}
+.brain-message p {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.brain-message.assistant {
+  align-self: flex-start;
+}
+.brain-message.assistant p {
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  color: #1f2a37;
+  border-top-left-radius: 4px;
+}
+.brain-message.user {
+  align-self: flex-end;
+}
+.brain-message.user p {
+  background: #e8f5e9;
+  border: 1px solid #c8e6c9;
+  color: #1b3a1e;
+  border-top-right-radius: 4px;
+}
+.brain-avatar {
+  flex-shrink: 0;
+  margin-top: 8px;
+  color: #2e7d32;
+}
+.brain-message.typing p {
+  color: #667085;
+  font-style: italic;
+}
+.brain-error {
+  align-self: stretch;
+  background: #fdecea;
+  color: #a33a36;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+
+.brain-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid #eef1f5;
+  background: #fff;
+}
+.brain-suggestions button {
+  border: 1px solid #c8e6c9;
+  background: #f4faf5;
+  color: #2e7d32;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.brain-suggestions button:hover {
+  background: #e8f5e9;
+}
+
+.brain-input {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid #eef1f5;
+  background: #fff;
+}
+.brain-input input {
+  flex: 1;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.88rem;
+}
+.brain-input input:focus {
+  outline: 2px solid #2e7d32;
+  outline-offset: -1px;
+}
+.brain-input button {
+  border: none;
+  border-radius: 10px;
+  background: #2e7d32;
+  color: #fff;
+  padding: 0 16px;
+  cursor: pointer;
+}
+.brain-input button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

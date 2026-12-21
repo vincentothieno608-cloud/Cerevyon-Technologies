@@ -350,3 +350,106 @@
   color: var(--brand-600);
   margin-bottom: 12px;
 }
+
+/* Small helper text under auth fields (e.g. school code explanation) */
+.auth-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted, #667085);
+}
+
+/* Multi-school picker overlay (account linked to >1 school) */
+.school-picker-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+  padding: 16px;
+}
+.school-picker-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px;
+  width: min(440px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+.school-picker-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+.school-picker-sub {
+  margin: 0 0 14px;
+  color: #667085;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.school-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.school-picker-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid #d5e5d8;
+  border-radius: 10px;
+  background: #f4faf5;
+  cursor: pointer;
+  text-align: left;
+}
+.school-picker-item:hover {
+  border-color: var(--brand-600, #2e7d32);
+  background: #e8f5e9;
+}
+.school-picker-item strong {
+  font-size: 0.98rem;
+}
+.school-picker-item span {
+  color: #667085;
+  font-size: 0.82rem;
+}
+.school-picker-code label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.school-picker-code-row {
+  display: flex;
+  gap: 8px;
+}
+.school-picker-code-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+.school-picker-code-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--brand-600, #2e7d32);
+  color: #fff;
+  cursor: pointer;
+}
+.school-picker-error {
+  margin-top: 8px;
+  color: #a33a36;
+  font-size: 0.85rem;
+}

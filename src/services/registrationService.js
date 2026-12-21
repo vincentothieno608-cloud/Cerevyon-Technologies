@@ -1,5 +1,29 @@
 import { supabase } from './supabaseClient'
 
+// School code entered at signup, kept until the Connect-to-your-school page
+// consumes it (survives the email-confirmation round trip).
+export const PENDING_SCHOOL_CODE_KEY = 'cerevyon-pending-school-code'
+
+export function stashPendingSchoolCode(code) {
+  const trimmed = String(code || '').trim()
+  if (!trimmed) return
+  try {
+    window.localStorage.setItem(PENDING_SCHOOL_CODE_KEY, trimmed)
+  } catch {
+    // storage unavailable - the navigate state will carry it instead
+  }
+}
+
+export function consumePendingSchoolCode() {
+  try {
+    const value = window.localStorage.getItem(PENDING_SCHOOL_CODE_KEY)
+    if (value) window.localStorage.removeItem(PENDING_SCHOOL_CODE_KEY)
+    return (value || '').trim()
+  } catch {
+    return ''
+  }
+}
+
 async function callRpc(name, args) {
   const { data, error } = await supabase.rpc(name, args)
   if (error) throw new Error(error.message || 'The registration request could not be completed.')

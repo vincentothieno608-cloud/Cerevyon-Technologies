@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { FiUser, FiMail, FiPhone, FiLock, FiEye, FiEyeOff, FiUserPlus } from 'react-icons/fi'
 import { useAuth } from '../context/AuthContext'
 import { sanitizeEmailInput } from '../utils/sanitizeEmailInput'
+import { stashPendingSchoolCode } from '../services/registrationService'
 import './Auth.css'
 
 const ROLES = [
@@ -17,6 +18,7 @@ export default function Signup() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
+  const [schoolCode, setSchoolCode] = useState('')
   const [role, setRole] = useState('parent')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -69,10 +71,19 @@ export default function Signup() {
         password,
         role,
       })
+      const trimmedSchoolCode = schoolCode.trim()
+      if (trimmedSchoolCode) stashPendingSchoolCode(trimmedSchoolCode)
       if (result.needsEmailConfirmation) {
-        setSuccess('Account created. Confirm your email, then sign in to connect with your school.')
+        setSuccess(
+          trimmedSchoolCode
+            ? 'Account created. Confirm your email, then sign in - we will direct you to your school using your code and phone number.'
+            : 'Account created. Confirm your email, then sign in to connect with your school.',
+        )
       } else {
-        navigate('/registration', { replace: true })
+        navigate('/registration', {
+          replace: true,
+          state: trimmedSchoolCode ? { schoolCode: trimmedSchoolCode } : undefined,
+        })
       }
     } catch (signupError) {
       setError(
@@ -154,6 +165,21 @@ export default function Signup() {
               required
             />
           </div>
+        </div>
+
+        <div className="auth-field">
+          <label htmlFor="schoolCode">School code</label>
+          <input
+            id="schoolCode"
+            name="schoolCode"
+            placeholder="e.g. ECS-2026-001 (from your school office)"
+            value={schoolCode}
+            onChange={(event) => setSchoolCode(event.target.value)}
+          />
+          <span className="auth-hint">
+            Optional. Your school&apos;s CEREVYON code - used with your phone number to direct you
+            to your school portal.
+          </span>
         </div>
 
         <div className="auth-field">

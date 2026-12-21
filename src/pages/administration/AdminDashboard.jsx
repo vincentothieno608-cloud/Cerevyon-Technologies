@@ -10,7 +10,9 @@ import StaffManagement from './staff/StaffManagement'
 import ParentManagement from './parents/ParentManagement'
 import ClassesAndStreams from './classes/ClassesAndStreams'
 import CommunicationDashboard from './communication/Dashboard'
+import BoardManagement from './board/BoardManagement'
 import SchoolManagement from './school/SchoolManagement'
+import SubscriptionPlans from './subscription/SubscriptionPlans'
 import Settings from './settings/Settings'
 
 const TABS = [
@@ -19,7 +21,9 @@ const TABS = [
   { key: 'parents', label: 'Parent Management' },
   { key: 'classes', label: 'Classes and Streams' },
   { key: 'communication', label: 'Communication' },
+  { key: 'board', label: 'Board' },
   { key: 'school', label: 'School Management' },
+  { key: 'subscription', label: 'Subscription & Plans' },
   { key: 'settings', label: 'Settings' },
 ]
 
@@ -86,7 +90,9 @@ export default function AdminDashboard() {
       {tab === 'parents' && <ParentManagement />}
       {tab === 'classes' && <ClassesAndStreams />}
       {tab === 'communication' && <CommunicationDashboard school={effectiveSchool} />}
+      {tab === 'board' && <BoardManagement school={effectiveSchool} />}
       {tab === 'school' && <SchoolManagement school={effectiveSchool} />}
+      {tab === 'subscription' && <SubscriptionPlans school={effectiveSchool} />}
       {tab === 'settings' && <Settings school={effectiveSchool} />}
       <h3>Recent Activity (Admins only)</h3>
       <ActivityFeed items={activity} />

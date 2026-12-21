@@ -8,4 +8,5 @@ router.use(schoolAuth)
 router.post('/announcements', requireRole(['school_admin']), validateAnnouncement, c.create)
 router.get('/announcements', requireRole(['school_admin']), c.list)
 router.post('/announcements/:id/opened', requireRole(['school_admin']), c.markOpened)
+router.post('/announcements/:id/push', requireRole(['school_admin']), c.push)
 module.exports = router

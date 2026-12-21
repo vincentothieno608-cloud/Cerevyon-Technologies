@@ -3,11 +3,12 @@
 import { useState } from 'react'
 import { FiSend, FiCpu } from 'react-icons/fi'
 import { useAILearning } from '../../../context/AILearningContext'
+import { AI_BRAND, AI_BADGE } from '../../../utils/aiBrand'
 
 const QUICK = ['Explain this topic', 'Give me a quiz', 'Help with homework', 'Summarize notes']
 
 const AITutorChat = () => {
-  const { messages, sendMessage } = useAILearning()
+  const { messages, sendMessage, tutorLoading } = useAILearning()
   const [text, setText] = useState('')
 
   const onSend = () => {
@@ -18,7 +19,7 @@ const AITutorChat = () => {
   return (
     <div className="ai-card chat-card">
       <h3 className="ai-card-title">
-        <FiCpu /> AI Tutor
+        <FiCpu /> {AI_BADGE} Tutor
         <span className="ai-pill ai-pill-green">AI Online</span>
       </h3>
 
@@ -31,6 +32,9 @@ const AITutorChat = () => {
             {m.text}
           </div>
         ))}
+        {tutorLoading && (
+          <div className="ai-bubble ai-bubble-ai ai-muted">CEREVYON AI is thinking…</div>
+        )}
       </div>
 
       <div className="ai-chips">
@@ -48,7 +52,7 @@ const AITutorChat = () => {
           placeholder="Ask AI anything..."
           onKeyDown={(e) => e.key === 'Enter' && onSend()}
         />
-        <button className="ai-btn ai-btn-primary" onClick={onSend}>
+        <button className="ai-btn ai-btn-primary" onClick={onSend} disabled={tutorLoading}>
           <FiSend />
         </button>
       </div>

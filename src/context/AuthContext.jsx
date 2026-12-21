@@ -90,16 +90,23 @@ export function AuthProvider({ children }) {
 
     setLoading(true)
     setError('')
-    refreshProfile()
-      .catch((profileError) => {
+    // Phase 2: resolve pre-registered board member / non-teaching staff
+    // portals before loading the profile, so the role is always fresh.
+    const resolveAndLoad = async () => {
+      await authService.resolvePortalAccess().catch(() => null)
+      if (!active) return
+      try {
+        await refreshProfile()
+      } catch (profileError) {
         if (!active) return
         console.error('Unable to load the Supabase user profile.', profileError)
         setError('Your account is signed in, but its profile could not be loaded.')
         setUser(toAppUser(authUser, null))
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+      }
+    }
+    resolveAndLoad().finally(() => {
+      if (active) setLoading(false)
+    })
 
     return () => {
       active = false

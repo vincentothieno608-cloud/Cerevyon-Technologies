@@ -12,5 +12,6 @@ r.get('/mpesa', role(['Finance', 'Super Admin']), c.mpesaList)
 r.post('/mpesa', role(['Finance', 'Super Admin']), validateMpesa, c.record)
 r.post('/mpesa/stk', role(['Finance', 'Super Admin']), validateStk, c.stk)
 r.post('/mpesa/:code/refund', role(['Finance', 'Super Admin']), c.refund)
+r.post('/mpesa/:code/confirm', role(['Finance', 'Super Admin']), c.confirm)
 r.post('/mpesa/reconcile', role(['Finance', 'Super Admin']), c.reconcile)
 module.exports = r

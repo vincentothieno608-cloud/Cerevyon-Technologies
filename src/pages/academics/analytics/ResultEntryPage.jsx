@@ -15,29 +15,13 @@ import './resultEntry.css'
 // or from pages: import '../../components/academics/analytics/resultEntry.css';
 import { getResultEntry, saveResults } from '../../services/academics/analytics/resultService'
 
-// Load:
-const { students, found } = await getResultEntry({
-  schoolId: currentSchool.id, // from SchoolContext - default
-  academicYear: filters.academicYear,
-  term: filters.term,
-  classLabel: filters.classLabel,
-})
-
-// Save / Submit Final:
-await saveResults({
-  students,
-  meta: {
-    schoolId: currentSchool.id,
-    school: currentSchool.name,
-    academicYear: filters.academicYear,
-    term: filters.term,
-    classLabel: filters.classLabel,
-    grade: filters.grade,
-    stream: filters.stream,
-    assessmentType: filters.assessmentType,
-  },
-  isFinal: false, // true for Submit Final
-})
+// NOTE: the block below was leftover sample code with top-level await and
+// undefined variables (currentSchool/filters). It crashed on module import,
+// so it is commented out. This page is not routed; the live Result Entry UI
+// lives in AnalyticsPage + ResultEntryForm (which now fetch the roster).
+//
+// const { students, found } = await getResultEntry({ ... })
+// await saveResults({ ... })
 // FIXED CBE ORDER - DO NOT CHANGE
 const ELECTIVES_BY_PATHWAY = {
   STEM: ['Biology', 'Chemistry', 'Physics'],

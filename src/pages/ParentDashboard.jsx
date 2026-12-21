@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getMySchoolRegistration } from '../services/registrationService'
 import { getLinkedStudents, getPublishedResults } from '../services/parentPortalService'
+import AnnouncementsFeed from '../components/AnnouncementsFeed'
+import NotificationPrompt from '../components/NotificationPrompt'
 import './Auth.css'
 
 export default function ParentDashboard() {
@@ -70,6 +72,10 @@ export default function ParentDashboard() {
             Sign out
           </button>
         </p>
+
+        <NotificationPrompt />
+        <AnnouncementsFeed title="School announcements" />
+
         {error && (
           <div className="auth-error" role="alert">
             {error}

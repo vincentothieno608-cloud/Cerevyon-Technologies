@@ -65,6 +65,9 @@ export const registerStudent = async (p) => {
     p_parent_name: p.parent_name,
     p_relationship: p.relationship,
     p_parent_phone: p.parent_phone,
+    // Optional: first admission number typed by the admin; the database
+    // continues the queue from it for subsequent registrations.
+    p_adm_no: p.adm_no && String(p.adm_no).trim() ? String(p.adm_no).trim() : null,
   })
   if (error) throw error
   return data
@@ -78,6 +81,19 @@ export const getStaff = async () => {
   return data || []
 }
 export const registerStaff = async (p) => {
+  // Phase 2: non-teaching staff are registered with a job title (area of
+  // work) instead of a system role + subjects.
+  if (p.category === 'non-teaching') {
+    if (!p.job_title?.trim()) throw new Error('A non-teaching staff member needs a job title')
+    const { data, error } = await supabase.rpc('register_non_teaching_staff', {
+      p_full_name: p.full_name,
+      p_phone: p.phone,
+      p_email: p.email || null,
+      p_job_title: p.job_title.trim(),
+    })
+    if (error) throw error
+    return data
+  }
   if (p.role === 'Teacher' && (!p.subject_ids || !p.subject_ids.length))
     throw new Error('A teacher must have at least one subject')
   const { data, error } = await supabase.rpc('register_staff', {

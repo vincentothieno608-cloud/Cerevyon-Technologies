@@ -8,24 +8,25 @@ export default function Overview() {
     chart: [],
     activity: [],
   })
+  const [error, setError] = useState('')
   useEffect(() => {
+    let active = true
     getOverview()
-      .then(setD)
-      .catch(() =>
-        setD({
-          kpis: { schools: 12, subs: 10, learners: 8412, newMonth: 3, tickets: 4 },
-          chart: [1, 2, 1, 3, 2, 1, 2, 1, 3, 2, 1, 3],
-          activity: [
-            'New school: Lakeview joined (Standard)',
-            'M-Pesa QK7X9AB2LM recorded — Eagle Crest',
-            'Ticket opened — Hilltop: payment pending',
-          ],
-        }),
-      )
+      .then((data) => {
+        if (active) setD(data)
+      })
+      .catch((e) => {
+        // Real data only: never fall back to demo figures. Show the error.
+        if (active) setError(e.message || 'Could not load the overview.')
+      })
+    return () => {
+      active = false
+    }
   }, [])
   return (
     <div>
       <h2>Overview</h2>
+      {error ? <p className="err" role="alert">{error}</p> : null}
       <div className="grid5">
         <KpiCard label="Schools" value={d.kpis.schools} />
         <KpiCard label="Active subscriptions" value={d.kpis.subs} />

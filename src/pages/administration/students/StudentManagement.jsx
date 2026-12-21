@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { FaPlus, FaFileImport, FaFileExport } from 'react-icons/fa'
 import { getStudents, registerStudent, getStreams } from '../../../services/administrationService'
+import { supabase } from '../../../services/supabaseClient'
 import AdminTable from '../../../components/administration/AdminTable'
 import { useToast } from '../../../context/ToastContext'
 export default function StudentManagement() {
@@ -13,8 +14,10 @@ export default function StudentManagement() {
   const [page, setPage] = useState(1)
   const [showForm, setShowForm] = useState(false)
   const [formError, setFormError] = useState('')
+  const [statusBusy, setStatusBusy] = useState('')
   const [form, setForm] = useState({
     full_name: '',
+    adm_no: '',
     grade: '10',
     stream: 'East',
     pathway: 'STEM',
@@ -41,10 +44,32 @@ export default function StudentManagement() {
     try {
       const res = await registerStudent(form)
       toast.success(`Student registered: ${res.adm_no}`)
+      // The admission queue continues automatically from this number, so
+      // clear the field for the next registration.
+      setForm({ ...form, adm_no: '' })
       setShowForm(false)
       load()
     } catch (err) {
       setFormError(err.message)
+    }
+  }
+
+  // Student lifecycle: when a learner finishes school (e.g. a Grade 12
+  // candidate completes KCSE), mark them graduated - they are subtracted
+  // from the platform's live student count automatically. RLS restricts
+  // this to the admin's own school.
+  const changeStatus = async (student, status) => {
+    setStatusBusy(student.id)
+    setFormError('')
+    try {
+      const { error } = await supabase.from('students').update({ status }).eq('id', student.id)
+      if (error) throw error
+      toast.success(`${student.full_name} marked as ${status}`)
+      load()
+    } catch (err) {
+      setFormError(err.message || 'Could not update the student status.')
+    } finally {
+      setStatusBusy('')
     }
   }
   return (
@@ -98,7 +123,23 @@ export default function StudentManagement() {
             label: 'Parent',
             render: (r) => r.student_parents?.[0]?.parents?.full_name || '-',
           },
-          { key: 'status', label: 'Status' },
+          {
+            key: 'status',
+            label: 'Status',
+            render: (r) => (
+              <select
+                value={r.status || 'active'}
+                disabled={statusBusy === r.id}
+                onChange={(e) => changeStatus(r, e.target.value)}
+                title="Marking a learner graduated/subtracted removes them from the platform's live student count"
+              >
+                <option value="active">Active</option>
+                <option value="graduated">Graduated (finished school)</option>
+                <option value="transferred">Transferred</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            ),
+          },
         ]}
         data={students}
         emptyText="No students yet. Add your first student."
@@ -125,6 +166,11 @@ export default function StudentManagement() {
               placeholder="Full Name"
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+            />
+            <input
+              placeholder="Admission number (optional - type the first one; the app continues the queue)"
+              value={form.adm_no}
+              onChange={(e) => setForm({ ...form, adm_no: e.target.value })}
             />
             <label>Class (Grade)</label>
             <select

@@ -11,6 +11,7 @@ import MarkingSchemeView from '../../../components/academics/ai-learning/Marking
 import AITutorChat from '../../../components/academics/ai-learning/AITutorChat'
 import LearningPathCard from '../../../components/academics/ai-learning/LearningPathCard'
 import { MOCK_PATH, MOCK_SCHOOL } from '../../../data/aiLearningMockData'
+import { AI_BRAND, AI_BADGE, AI_TAGLINE, AI_FOOTER } from '../../../utils/aiBrand'
 import '../../../styles/ai-learning.css'
 
 const Inner = () => {
@@ -22,7 +23,10 @@ const Inner = () => {
       <header className="ai-header">
         <div>
           <p className="ai-breadcrumb">ACADEMICS &gt; AI LEARNING</p>
-          <h1>AI Learning - Your Personal CBE Tutor</h1>
+          <h1>
+            <span className="ai-badge">{AI_BADGE}</span>
+          </h1>
+          <p className="ai-tagline">{AI_TAGLINE}</p>
           <p>
             {MOCK_SCHOOL.name} | Grade {profile.grade} | {profile.pathway} | {profile.term}
           </p>
@@ -40,7 +44,7 @@ const Inner = () => {
       {/* Nav */}
       <nav className="ai-nav">
         <Link to="/academics/ai-learning" className="active">
-          <FiCpu /> AI Tutor
+          <FiCpu /> {AI_BRAND} Tutor
         </Link>
         <Link to="/academics/ai-learning/upload">
           <FiUpload /> Upload Question
@@ -88,10 +92,7 @@ const Inner = () => {
         </div>
       </div>
 
-      <footer className="ai-footer">
-        Powered by CEREVYON TECHNOLOGIES | AI does not replace teacher - teacher reviews all AI
-        recommendations.
-      </footer>
+      <footer className="ai-footer">{AI_FOOTER}</footer>
     </div>
   )
 }

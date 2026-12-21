@@ -42,6 +42,27 @@
   margin: 0;
 }
 
+/* CEREVYON AI branding */
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, var(--brand-900), var(--brand-700, #1d4ed8));
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 8px 16px;
+  border-radius: 10px;
+}
+
+.ai-header .ai-tagline {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand-700, var(--brand-900));
+  margin: 2px 0 8px;
+}
+
 .ai-header p {
   color: var(--brand-muted);
   font-size: 14px;
@@ -676,4 +697,22 @@
   .ai-hero {
     padding: 16px;
   }
+}
+
+/* Question text input (Upload card) */
+.ai-question-input {
+  width: 100%;
+  border: 1px solid var(--brand-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  color: var(--brand-ink);
+  background: #fff;
+}
+
+.ai-question-input:focus {
+  outline: 2px solid var(--brand-300);
+  border-color: var(--brand-600);
 }

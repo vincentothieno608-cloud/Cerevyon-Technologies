@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useSchool } from '../context/academics/analytics/SchoolContext'
 import {
+  consumePendingSchoolCode,
   findSchoolByCode,
   findSchoolsByPhone,
   findStudentForParent,
@@ -13,6 +15,15 @@ import './Auth.css'
 
 export default function SchoolRegistration() {
   const { user } = useAuth()
+  const { refreshSchools } = useSchool()
+  const location = useLocation()
+  // School code captured at signup (if any). Consumed exactly once so a page
+  // reload or re-render doesn't re-trigger the lookup.
+  const pendingCodeRef = useRef(null)
+  if (pendingCodeRef.current === null) {
+    pendingCodeRef.current =
+      (location.state && location.state.schoolCode) || consumePendingSchoolCode() || ''
+  }
   const [schools, setSchools] = useState([])
   const [requests, setRequests] = useState([])
   const [selectedSchoolId, setSelectedSchoolId] = useState('')
@@ -26,18 +37,32 @@ export default function SchoolRegistration() {
 
   useEffect(() => {
     let active = true
+    const pendingCode = pendingCodeRef.current
     async function load() {
       try {
-        const [registered, discovered] = await Promise.all([
+        const [registered, discovered, codeSchool] = await Promise.all([
           getMySchoolRegistration(),
           user.phone ? findSchoolsByPhone(user.phone) : Promise.resolve([]),
+          pendingCode ? findSchoolByCode(pendingCode).catch(() => null) : Promise.resolve(null),
         ])
         if (!active) return
         setRequests(registered)
-        setSchools(discovered)
-        if (discovered.length === 1) {
+        const mergedSchools = codeSchool
+          ? [...discovered.filter((item) => item.id !== codeSchool.id), codeSchool]
+          : discovered
+        setSchools(mergedSchools)
+        if (codeSchool) {
+          setSelectedSchoolId(codeSchool.id)
+          setSchoolCode(codeSchool.code || pendingCode)
+          setNotice(`School found from your sign-up code: ${codeSchool.name}`)
+        } else if (discovered.length === 1) {
           setSelectedSchoolId(discovered[0].id)
           setSchoolCode(discovered[0].code || '')
+        }
+        if (pendingCode && !codeSchool) {
+          setNotice(
+            'The school code from sign-up did not match an active school. Please re-enter it above.',
+          )
         }
       } catch (loadError) {
         if (active) setError(loadError.message || 'Unable to load your school registration.')
@@ -92,6 +117,7 @@ export default function SchoolRegistration() {
           ? 'You are already connected to this school.'
           : 'Your request was sent to the School Admin for approval.',
       )
+      refreshSchools()
     } catch (requestError) {
       setError(requestError.message || 'Unable to submit your school request.')
     } finally {
@@ -149,9 +175,10 @@ export default function SchoolRegistration() {
       setMatchedStudent(null)
       setNotice(
         status === 'approved'
-          ? 'Your account is already linked to this student.'
+          ? 'Linked automatically - your Family Learning Portal now shows this student. Sign in any time to view their published results.'
           : 'Your link request was sent to the school for relationship verification.',
       )
+      refreshSchools()
     } catch (requestError) {
       setError(requestError.message || 'Unable to submit your student link request.')
     } finally {

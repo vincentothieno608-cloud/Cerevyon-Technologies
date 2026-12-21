@@ -12,8 +12,9 @@ export default function CommunicationDashboard({ school }) {
     <div>
       <h3>Communication — Inside Administration</h3>
       <p className="hint">
-        WhatsApp is click-to-chat only. Admin must press Send in WhatsApp. Status is Draft / Opened
-        in WhatsApp — never claim delivery.
+        Announcements are delivered inside the app with read receipts (Seen count). Publish now or
+        schedule for later. WhatsApp remains available as an extra channel from each announcement
+        below.
       </p>
       <CreateAnnouncement school={school} onCreated={load} />
       <AnnouncementHistory announcements={announcements} school={school} onRefresh={load} />

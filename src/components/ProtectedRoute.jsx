@@ -13,6 +13,8 @@ const ROLE_ALIASES = new Map([
   ['teacher', 'teacher'],
   ['parent', 'parent'],
   ['student', 'student'],
+  ['board member', 'board_member'],
+  ['non teaching', 'non_teaching'],
 ])
 
 function normalizeRole(role) {

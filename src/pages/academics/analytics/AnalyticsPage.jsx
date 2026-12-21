@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   FaChartLine,
   FaCog,
@@ -17,6 +17,7 @@ import ResultEntryForm from '../../../components/academics/analytics/ResultEntry
 import { useAnalytics } from '../../../context/academics/analytics/AnalyticsContext'
 import { useSchool } from '../../../context/academics/analytics/SchoolContext'
 import RubricSettingsPage from './RubricSettingsPage'
+import { getResultEntry, gradeFromMarks } from '../../../services/academics/analytics/resultService'
 import '../../../styles/analytics.css'
 import '../../../styles/report-card.css'
 import { printPage } from '../../../utils/print'
@@ -33,6 +34,40 @@ const PATHWAY_ELECTIVES = {
   STEM: ['Biology', 'Chemistry', 'Physics'],
   'Social Sciences': ['History', 'Business Studies', 'Literature'],
   'Arts & Sports Science': ['Music & Dance', 'Fine Art', 'Sports & Recreation'],
+}
+
+// resultService learner shape -> page learner shape (dashboard/rankings/report)
+const AL_BY_CODE = { EE1: 1, EE2: 2, ME1: 3, ME2: 4, AE1: 5, AE2: 6, BE1: 7, BE2: 8 }
+const toPageLearner = (s) => {
+  const keys = ['english', 'kiswahili', 'mathematics', 'csl', 'e1', 'e2', 'e3']
+  const scores = {}
+  let total = 0
+  let totalAL = 0
+  let scored = 0
+  keys.forEach((k) => {
+    const raw = s.marks?.[k]
+    const n = raw === '' || raw == null ? null : Number(raw)
+    scores[k] = Number.isFinite(n) ? n : 0
+    if (n != null && Number.isFinite(n)) {
+      total += n
+      scored += 1
+      totalAL += AL_BY_CODE[gradeFromMarks(n)] || 0
+    }
+  })
+  return {
+    id: s.id,
+    name: s.name,
+    admNo: s.adm,
+    pathway: s.pathway,
+    stream: s.stream || '',
+    grade: s.grade || '',
+    scores,
+    total,
+    mean: scored ? Number((total / scored).toFixed(1)) : 0,
+    meanAL: scored ? Number((totalAL / scored).toFixed(2)) : 0,
+    points: scored * 9 - totalAL,
+    position: 0,
+  }
 }
 
 const RUBRIC_BANDS = [
@@ -110,7 +145,48 @@ export default function AnalyticsPage() {
   const [search, setSearch] = useState('')
   const [polygonMode, setPolygonMode] = useState('subjects')
 
-  const learners = useMemo(() => [], [])
+  // Learners come from saved results for the selected school/year/term/class.
+  const [learners, setLearners] = useState([])
+  const [learnersLoading, setLearnersLoading] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    const loadLearners = async () => {
+      if (!currentSchool?.id) {
+        setLearners([])
+        return
+      }
+      setLearnersLoading(true)
+      try {
+        const { students } = await getResultEntry({
+          schoolId: currentSchool.id,
+          academicYear: filters.academicYear,
+          term: filters.term,
+          classLabel: filters.classLabel,
+          grade: filters.grade,
+          stream: filters.stream === 'All' ? '' : filters.stream,
+        })
+        if (!cancelled) setLearners(students.map(toPageLearner))
+      } catch (err) {
+        console.warn('Analytics load failed:', err?.message)
+        if (!cancelled) setLearners([])
+      } finally {
+        if (!cancelled) setLearnersLoading(false)
+      }
+    }
+    loadLearners()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    currentSchool?.id,
+    filters.academicYear,
+    filters.term,
+    filters.classLabel,
+    filters.grade,
+    filters.stream,
+  ])
 
   const filtered = useMemo(() => {
     const query = search.toLowerCase().trim()
